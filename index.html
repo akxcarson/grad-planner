@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="研途日常" />
+  <meta name="theme-color" content="#fbfbfa" id="meta-theme-color" />
+  <title>研途日常与规划</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link id="dynamic-favicon" rel="icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #fbfbfa;
+      --bg-elevated: #ffffff;
+      --bg-muted: #f3f3f0;
+      --bg-hover: #ecece8;
+      --border: #e6e6e2;
+      --border-strong: #d3d3cd;
+      --text: #1f1f1f;
+      --text-secondary: #5c5c58;
+      --text-muted: #8c8c86;
+      --accent: #1f1f1f;
+      --accent-fg: #ffffff;
+      --ok: #2e7d32;
+      --ok-soft: rgba(46, 125, 50, 0.1);
+      --warn: #b26a00;
+      --warn-soft: rgba(178, 106, 0, 0.1);
+      --danger: #c62828;
+      --danger-soft: rgba(198, 40, 40, 0.1);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #191919;
+      --bg-elevated: #202020;
+      --bg-muted: #262626;
+      --bg-hover: #2f2f2f;
+      --border: #313131;
+      --border-strong: #424242;
+      --text: #ebebeb;
+      --text-secondary: #b0b0b0;
+      --text-muted: #7b7b7b;
+      --accent: #ebebeb;
+      --accent-fg: #191919;
+      --ok: #66bb6a;
+      --ok-soft: rgba(102, 187, 106, 0.15);
+      --warn: #ffb74d;
+      --warn-soft: rgba(255, 183, 77, 0.15);
+      --danger: #ef5350;
+      --danger-soft: rgba(239, 83, 80, 0.15);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: var(--font); font-size: 14px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--bg-elevated);
+      border-radius: var(--radius-sm); padding: 5px 10px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+    }
+    button:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    button.primary:hover { opacity: 0.88; }
+    button.ghost { border-color: transparent; background: transparent; }
+    button.ghost:hover { background: var(--bg-hover); }
+    button.sm { padding: 4px 9px; font-size: 12.5px; }
+    button.xs { padding: 2px 6px; font-size: 11.5px; }
+    button.danger { color: var(--danger); }
+    button.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
+    button.active-pill { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 9px; outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--text-secondary); }
+    textarea { resize: vertical; line-height: 1.65; }
+
+    /* Top Header & Horizontal Nav */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .topbar-row-1 {
+      max-width: 1480px; margin: 0 auto; padding: 8px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-row-2 {
+      max-width: 1480px; margin: 0 auto; padding: 6px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .topbar-row-2::-webkit-scrollbar { display: none; }
+
+    .date-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .date-nav input[type="date"] { padding: 4px 8px; font-weight: 600; border-color: transparent; background: var(--bg-muted); }
+    .weekday-badge { font-size: 12px; color: var(--text-secondary); padding: 2px 7px; background: var(--bg-muted); border-radius: 99px; }
+    .topbar-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--text-muted); }
+    .sync-dot.ok { background: var(--ok); }
+    .sync-dot.pending { background: var(--warn); }
+    .sync-dot.err { background: var(--danger); }
+
+    .main-tabs { display: flex; align-items: center; gap: 4px; }
+    .main-tab {
+      border: 1px solid transparent; background: transparent;
+      padding: 5px 12px; font-size: 13.5px; font-weight: 500;
+      color: var(--text-secondary); border-radius: 7px;
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .main-tab:hover { background: var(--bg-muted); color: var(--text); }
+    .main-tab.active { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+    .tab-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .main-tab.active .tab-dot { background: var(--accent-fg) !important; opacity: 0.7; }
+
+    /* Container */
+    .app-container {
+      margin: 0 auto;
+      padding: 14px 16px calc(68px + env(safe-area-inset-bottom));
+      max-width: 1280px; transition: max-width 0.2s ease;
+    }
+    .app-container.home-cols-1 { max-width: 860px; }
+    .app-container.home-cols-2 { max-width: 1240px; }
+    .app-container.home-cols-3 { max-width: 1500px; }
+    .app-container.page-wide { max-width: 1320px; }
+
+    /* Timer Strip */
+    .timer-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .timer-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .timer-mode-switch { display: inline-flex; background: var(--bg-muted); padding: 2px; border-radius: 6px; }
+    .timer-mode-switch button { border: none; background: transparent; padding: 3px 9px; font-size: 12px; color: var(--text-secondary); }
+    .timer-mode-switch button.active { background: var(--bg-elevated); color: var(--text); box-shadow: var(--shadow); }
+    .timer-clock { font-family: var(--mono); font-size: 21px; font-weight: 700; min-width: 98px; }
+    .timer-clock.running { color: var(--ok); }
+    .timer-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .timer-expand-btn { display: none; }
+
+    /* Grids */
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 14px; align-items: start; }
+    .page-split { display: grid; grid-template-columns: 1fr 1.12fr; gap: 14px; align-items: start; }
+    @media (max-width: 1060px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 840px) { .grid-2, .grid-3, .page-split { grid-template-columns: 1fr; } }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-3col { display: grid; grid-template-columns: 1fr 100px 1fr; gap: 8px; margin-bottom: 8px; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 15px; box-shadow: var(--shadow);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 7px; }
+    .card-meta { font-size: 12px; color: var(--text-muted); }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .field-label { display: block; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 4px; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .kpi-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .kpi-box:hover { background: var(--bg-muted); border-color: var(--border-strong); }
+    .kpi-label { font-size: 11.5px; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
+    .kpi-val { font-size: 16.5px; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
+
+    .dist-bar { height: 10px; border-radius: 99px; background: var(--bg-muted); overflow: hidden; display: flex; margin: 8px 0 4px; }
+    .dist-seg { height: 100%; transition: width 0.25s; }
+
+    .home-mod-row { padding: 9px 10px; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; margin-bottom: 8px; }
+    .home-mod-row:last-child { margin-bottom: 0; }
+    .home-mod-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 13.5px; }
+
+    /* Lists, Todos, Sessions */
+    .banner {
+      background: var(--bg-muted); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 8px 10px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; flex-wrap: wrap;
+    }
+    .todo-item { display: flex; align-items: flex-start; gap: 7px; padding: 6px 4px; border-radius: 6px; flex-wrap: wrap; }
+    .todo-item:hover { background: var(--bg-muted); }
+    .todo-item input[type="checkbox"] { margin-top: 4px; accent-color: var(--accent); cursor: pointer; width: 16px; height: 16px; }
+    .todo-text { flex: 1; min-width: 160px; word-break: break-word; }
+    .todo-text.done { text-decoration: line-through; color: var(--text-muted); }
+    .tag-chip {
+      display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px;
+      background: var(--bg-muted); border: 1px solid var(--border); color: var(--text-secondary);
+      margin-right: 4px; vertical-align: middle;
+    }
+    .inline-form { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .inline-form input[type="text"] { flex: 1; min-width: 140px; }
+    .quick-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .session-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .session-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; background: var(--bg-muted); border-radius: 7px; font-size: 13px; flex-wrap: wrap;
+    }
+    .session-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 180px; }
+    .row-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+
+    .sort-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg);
+    }
+    .drag-over { outline: 2px dashed var(--accent); background: var(--bg-muted) !important; }
+    .drag-handle { cursor: grab; color: var(--text-muted); font-size: 13px; user-select: none; padding: 0 3px; }
+
+    .history-day-card { padding: 9px 11px; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; margin-bottom: 8px; }
+    .history-day-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+
+    .progress-bar-wrap { height: 6px; background: var(--bg-muted); border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .progress-bar-fill { height: 100%; background: var(--accent); transition: width 0.2s; }
+
+    /* Media Unified Progress Pipeline */
+    .stage-pills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin-top: 10px; }
+    .stage-pill {
+      padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg);
+      cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 3px;
+    }
+    .stage-pill:hover { background: var(--bg-muted); }
+    .stage-pill.active { border-color: var(--accent); background: var(--bg-muted); }
+    .active-media-card { padding: 10px 12px; border: 1px solid var(--border); background: var(--bg); border-radius: 8px; margin-bottom: 10px; }
+    .active-media-card:last-child { margin-bottom: 0; }
+    .media-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; font-weight: 600; font-size: 13.5px; flex-wrap: wrap; }
+
+    .pipeline-box { max-height: 600px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+    .pipeline-item { padding: 8px 6px; border-bottom: 1px dashed var(--border); display: flex; flex-direction: column; gap: 4px; border-radius: 6px; }
+    .pipeline-item.is-active { background: var(--bg-muted); border-left: 3px solid var(--accent); padding-left: 9px; }
+    .pipeline-item.is-done { opacity: 0.72; }
+    .pipeline-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .seq-num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-right: 4px; }
+    .badge-new { font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+    .badge-done { font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+    .mood-box { background: var(--bg-muted); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; margin-top: 8px; line-height: 1.65; }
+
+    /* Sleep Bar Chart */
+    .sleep-bars {
+      display: flex; align-items: flex-end; gap: 5px; height: 110px; padding: 10px 6px 0;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; margin-top: 10px;
+    }
+    .sleep-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; cursor: pointer; }
+    .sleep-bar-fill { width: 100%; max-width: 28px; background: #6d7280; border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.2s; }
+
+    /* Diary */
+    .diary-textarea { width: 100%; min-height: 170px; padding: 10px 12px; font-size: 14px; }
+    .diary-blur { filter: blur(6px); user-select: none; pointer-events: none; transition: filter 0.2s; }
+
+    /* Heatmap */
+    .heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+    .hm-cell {
+      aspect-ratio: 1; border-radius: 4px; background: var(--bg-muted); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 11px; cursor: pointer; color: var(--text-secondary);
+    }
+    .hm-cell.lvl-1 { background: rgba(31, 31, 31, 0.14); color: var(--text); }
+    .hm-cell.lvl-2 { background: rgba(31, 31, 31, 0.32); color: var(--text); }
+    .hm-cell.lvl-3 { background: rgba(31, 31, 31, 0.58); color: #fff; }
+    .hm-cell.lvl-4 { background: rgba(31, 31, 31, 0.85); color: #fff; }
+    [data-theme="dark"] .hm-cell.lvl-1 { background: rgba(235, 235, 235, 0.14); }
+    [data-theme="dark"] .hm-cell.lvl-2 { background: rgba(235, 235, 235, 0.32); }
+    [data-theme="dark"] .hm-cell.lvl-3 { background: rgba(235, 235, 235, 0.55); color: #191919; }
+    [data-theme="dark"] .hm-cell.lvl-4 { background: rgba(235, 235, 235, 0.85); color: #191919; }
+    .hm-cell.today-ring { outline: 2px solid var(--ok); }
+
+    /* Plans Grid */
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .plan-card {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; max-width: 680px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 15px;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot { padding: 11px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .check-pill {
+      display: flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid var(--border);
+      border-radius: 6px; cursor: pointer; background: var(--bg); font-size: 13px;
+    }
+
+    .toast {
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 10px);
+      background: var(--accent); color: var(--accent-fg); padding: 8px 16px; border-radius: 99px;
+      font-size: 13px; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+
+    /* ======================================================================
+       MOBILE / IPHONE SPECIFIC POLISH (All 9 Pages Smooth on Touch)
+       ====================================================================== */
+    @media (max-width: 768px) {
+      input[type="text"], input[type="password"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+        font-size: 16px !important; /* Prevents iOS Safari auto-zoom on focus */
+      }
+      .topbar-row-1 { padding: 7px 10px; gap: 6px; }
+      .topbar-row-2 { padding: 5px 10px; }
+      .app-container { padding: 10px 10px calc(76px + env(safe-area-inset-bottom)); }
+      .card { padding: 12px 12px; }
+      .weekday-badge, .hide-sm { display: none; }
+      .form-2col, .form-3col { grid-template-columns: 1fr; }
+      .drag-handle { display: none; } /* HTML5 drag doesn't work on iOS touch; use sort mode ↑↓ buttons */
+
+      .timer-card { padding: 8px 10px; gap: 8px; }
+      .timer-clock { font-size: 18px; min-width: 82px; }
+      .timer-expand-btn { display: inline-flex; }
+      .timer-card.mobile-collapsed .timer-extra { display: none !important; }
+      .timer-controls { width: 100%; justify-content: space-between; }
+      .timer-controls input[type="text"] { width: 100% !important; }
+
+      .pipeline-top { flex-direction: column; align-items: stretch; }
+      .row-actions { justify-content: flex-end; width: 100%; padding-top: 2px; }
+      .stage-pills-grid { grid-template-columns: 1fr 1fr; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-row-1">
+      <div class="date-nav">
+        <button class="sm" onclick="shiftDate(-1)" title="前一天">◀</button>
+        <input type="date" id="date-picker" onchange="setDate(this.value)" />
+        <button class="sm" onclick="shiftDate(1)" title="后一天">▶</button>
+        <button class="sm ghost" id="btn-today" onclick="goToday()">今</button>
+        <span class="weekday-badge" id="weekday-label"></span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="sm" id="btn-sync-pill" onclick="openSyncModal()" title="GitHub 加密云同步">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-label">未同步</span>
+        </button>
+        <button class="sm" id="btn-sort-mode" onclick="toggleSortMode()" title="显示/隐藏 ↑↓ 排序按钮">排序</button>
+        <button class="sm" onclick="switchTab('plans')" id="btn-nav-plans">规划</button>
+        <button class="sm" onclick="openModal('modal-columns')" title="选栏与模块顺序">
+          <span>选栏</span>
+          <span class="muted hide-sm" id="layout-badge">单栏</span>
+        </button>
+        <button class="sm" id="btn-theme" onclick="toggleTheme()">☀</button>
+        <button class="sm primary" onclick="openExportModal('custom')">导出</button>
+      </div>
+    </div>
+
+    <div class="topbar-row-2">
+      <nav class="main-tabs" id="main-tabs"></nav>
+    </div>
+  </header>
+
+  <main class="app-container home-cols-1" id="app-container">
+
+    <!-- Persistent Timer Strip (Collapsible on iPhone) -->
+    <section class="timer-card mobile-collapsed" id="timer-section">
+      <div class="timer-left">
+        <div class="timer-clock" id="timer-display">00:00:00</div>
+        <select id="timer-category" onchange="onTimerCategoryChange()" style="padding:4px 6px;"></select>
+        <button class="primary sm" id="btn-timer-start" onclick="toggleTimer()">开始</button>
+        <button class="sm" id="btn-timer-finish" onclick="finishTimer()">入账</button>
+        <button class="sm ghost timer-expand-btn" id="btn-timer-expand" onclick="toggleMobileTimerExpand()">更多 ▾</button>
+
+        <div class="timer-extra" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="timer-mode-switch">
+            <button id="mode-stopwatch" class="active" onclick="setTimerMode('stopwatch')">正计时</button>
+            <button id="mode-pomodoro" onclick="setTimerMode('pomodoro')">番茄钟</button>
+          </div>
+          <select id="timer-link" style="max-width: 190px;" title="关联项目/书目/剧集"></select>
+          <span id="pomodoro-presets" class="hidden" style="display:inline-flex; gap:4px; align-items:center;">
+            <input type="number" id="pomo-mins" min="1" max="180" value="25" style="width:62px; padding:4px 6px;" onchange="updatePomodoroMins(this.value)" />
+            <span class="muted">分</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="timer-controls timer-extra">
+        <input type="text" id="timer-note" placeholder="这次做什么（可选）" style="width:170px; padding:4px 8px;" />
+        <button class="sm ghost" onclick="resetTimer()">重置</button>
+      </div>
+    </section>
+
+    <!-- Dynamic Page Content -->
+    <div id="page-root"></div>
+
+  </main>
+
+  <!-- MODAL: GitHub Encrypted Cloud Sync -->
+  <div class="modal-backdrop" id="modal-sync" onclick="backdropClose(event, 'modal-sync')">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <span>GitHub 私有仓库加密同步</span>
+        <button class="sm ghost" onclick="closeModal('modal-sync')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="sync-security-warn" class="hidden" style="background:var(--warn-soft); padding:8px 10px; border-radius:6px; font-size:12.5px;">
+          提示：当前未处于 HTTPS 环境，部分浏览器的端到端加密接口可能受限；部署到 GitHub Pages（HTTPS）后即可在 Mac 与 iPhone 正常加密同步。
+        </div>
+        <div style="font-size:12.5px; color:var(--text-secondary); background:var(--bg-muted); padding:9px 11px; border-radius:8px;">
+          所有记录在上传前均在本地用你的<strong>加密口令（AES-256-GCM）</strong>加密成密文后再写入你的 GitHub 私有仓库，日记和个人进度在云端也是密文。
+        </div>
+        <div class="form-2col">
+          <div>
+            <label class="field-label">GitHub 用户名 (Owner)</label>
+            <input type="text" id="sync-owner" placeholder="如：carson" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-label">私有数据仓库名 (Repo)</label>
+            <input type="text" id="sync-repo" placeholder="如：grad-life-data" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-2col">
+          <div>
+            <label class="field-label">分支名 (Branch)</label>
+            <input type="text" id="sync-branch" value="main" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-label">数据文件路径</label>
+            <input type="text" id="sync-path" value="data.json" style="width:100%;" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">GitHub Fine-grained Token（仅授权该私有仓库 Contents 读写）</label>
+          <input type="password" id="sync-token" placeholder="github_pat_..." style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-label">端到端加密口令（各设备必须填写完全一致的口令）</label>
+          <input type="password" id="sync-pass" placeholder="请设置并牢记你的同步加密口令" style="width:100%;" />
+        </div>
+        <label class="check-pill">
+          <input type="checkbox" id="sync-remember" checked />
+          <span>在此设备本地记住 Token 与加密口令（公共电脑请取消勾选）</span>
+        </label>
+        <div id="sync-status-detail" class="muted"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="sm danger" onclick="clearSyncConfig()">清除本地凭据</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="sm" onclick="manualForcePull()" title="用云端数据覆盖本机">拉取云端</button>
+          <button class="sm" onclick="manualForcePush()" title="用本机数据覆盖云端">推至云端</button>
+          <button class="primary sm" onclick="saveAndSyncNow()">保存并智能同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 选栏与自定义排序 -->
+  <div class="modal-backdrop" id="modal-columns" onclick="backdropClose(event, 'modal-columns')">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <span>选栏与自定义排序设置</span>
+        <button class="sm ghost" onclick="closeModal('modal-columns')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="field-label">首页分栏模式（电脑端生效，手机端自动单栏）</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="pick-col-1" onclick="setLayoutCols(1)">单栏极简</button>
+            <button id="pick-col-2" onclick="setLayoutCols(2)">双栏对照</button>
+            <button id="pick-col-3" onclick="setLayoutCols(3)">三栏全览</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">顶部板块顺序与首页展示开关</span>
+            <button class="sm ghost" onclick="resetModuleOrder()">恢复默认序</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;" id="module-sort-list"></div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="field-label" style="margin:0;">首页各卡片顺序与开关</span>
+            <button class="sm ghost" onclick="resetHomePanelOrder()">恢复默认序</button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;" id="panel-sort-list"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="sm" onclick="showAllModules()">全部开启</button>
+        <button class="primary sm" onclick="closeModal('modal-columns')">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Selective Export & Backup -->
+  <div class="modal-backdrop" id="modal-export" onclick="backdropClose(event, 'modal-export')">
+    <div class="modal">
+      <div class="modal-head">
+        <span>导出与备份中心</span>
+        <button class="sm ghost" onclick="closeModal('modal-export')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="wechat-export-tip" class="hidden" style="background:var(--warn-soft); padding:8px 10px; border-radius:6px; font-size:12.5px;">
+          检测到微信内置浏览器：若「下载文件」无反应，请直接点<strong>「复制内容」</strong>粘贴到文件传输助手或备忘录。
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:var(--bg-muted); padding:10px 12px; border-radius:8px;">
+          <span style="font-size:13px;"><strong>本地完整备份：</strong>未加密明文 JSON</span>
+          <div style="display:flex; gap:6px;">
+            <button class="sm primary" onclick="downloadFullJson()">导出完整 JSON</button>
+            <label class="sm" style="border:1px solid var(--border); background:var(--bg-elevated); border-radius:6px; padding:4px 9px; cursor:pointer; display:inline-flex; align-items:center;">
+              导入 JSON
+              <input type="file" accept=".json" class="hidden" onchange="handleImportFile(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div id="import-mode-row" class="hidden" style="background:var(--warn-soft); padding:8px 12px; border-radius:6px; font-size:12.5px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span id="import-summary"></span>
+          <div style="display:flex; gap:6px;">
+            <button class="sm primary" onclick="confirmImport('merge')">智能合并</button>
+            <button class="sm danger" onclick="confirmImport('overwrite')">完全覆盖</button>
+            <button class="sm ghost" onclick="cancelImport()">取消</button>
+          </div>
+        </div>
+
+        <div class="form-2col">
+          <div>
+            <label class="field-label">时间范围</label>
+            <select id="exp-range" style="width:100%;" onchange="onExpRangeChange()">
+              <option value="current">当前查看日期</option>
+              <option value="week">最近 7 天</option>
+              <option value="month">本月</option>
+              <option value="all">全部有记录的日期</option>
+              <option value="custom">自定义起止日期</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">导出格式</label>
+            <select id="exp-format" style="width:100%;" onchange="refreshExportPreview()">
+              <option value="md">Markdown (.md)</option>
+              <option value="json">JSON (.json 仅所选部分)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="exp-custom-dates" class="hidden" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="date" id="exp-start" onchange="refreshExportPreview()" />
+          <span class="muted">至</span>
+          <input type="date" id="exp-end" onchange="refreshExportPreview()" />
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+            <span class="field-label" style="margin:0;">选择要导出的部分</span>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button class="sm ghost" onclick="setExportParts('all')">全选</button>
+              <button class="sm ghost" onclick="setExportParts('diary')">仅自我日记</button>
+              <button class="sm ghost" onclick="setExportParts('research')">仅科研三项</button>
+              <button class="sm ghost" onclick="setExportParts('none')">清空</button>
+            </div>
+          </div>
+          <div class="check-grid" id="exp-parts-grid"></div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="field-label" style="margin:0;">导出预览</span>
+            <span class="muted" id="exp-preview-len"></span>
+          </div>
+          <textarea id="exp-preview" readonly style="width:100%; height:150px; font-family:var(--mono); font-size:12px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="primary sm" onclick="copyExportPreview()">复制内容</button>
+        <button class="sm" onclick="downloadCustomExport()">下载文件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Plan Editor -->
+  <div class="modal-backdrop" id="modal-plan" onclick="backdropClose(event, 'modal-plan')">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <span id="plan-modal-title">新建长期规划</span>
+        <button class="sm ghost" onclick="closeModal('modal-plan')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-plan-id" />
+        <div>
+          <label class="field-label">规划名称</label>
+          <input type="text" id="edit-plan-name" placeholder="例如：小论文一投稿 / 2027暑期实习准备" style="width:100%;" />
+        </div>
+        <div class="form-2col">
+          <div>
+            <label class="field-label">所属分类</label>
+            <select id="edit-plan-cat" style="width:100%;">
+              <option value="科研论文">科研论文</option>
+              <option value="技能与出路">技能与出路</option>
+              <option value="生活与成长">生活与成长</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">目标截止日期（可选）</label>
+            <input type="date" id="edit-plan-deadline" style="width:100%;" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">阶段拆解 / 子任务（每行一条）</label>
+          <textarea id="edit-plan-steps" rows="5" style="width:100%;" placeholder="精读15篇核心文献&#10;复现Baseline代码&#10;完成对比与消融实验"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="sm danger hidden" id="btn-del-plan" onclick="deleteCurrentPlan()">删除规划</button>
+        <button class="sm" onclick="closeModal('modal-plan')">取消</button>
+        <button class="primary sm" onclick="savePlanModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Media Item Editor (Book / Show) -->
+  <div class="modal-backdrop" id="modal-media" onclick="backdropClose(event, 'modal-media')">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <span id="media-modal-title">编辑进度与计划</span>
+        <button class="sm ghost" onclick="closeModal('modal-media')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="em-type" />
+        <input type="hidden" id="em-id" />
+        <div>
+          <label class="field-label">名称</label>
+          <input type="text" id="em-title" style="width:100%;" />
+        </div>
+        <div class="form-2col">
+          <div>
+            <label class="field-label">所属阶段</label>
+            <select id="em-stage" style="width:100%;"></select>
+          </div>
+          <div>
+            <label class="field-label">作者 / 地区与说明</label>
+            <input type="text" id="em-meta" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-2col">
+          <div>
+            <label class="field-label">当前状态</label>
+            <select id="em-status" style="width:100%;">
+              <option value="active">当前在读 / 在看</option>
+              <option value="todo">队列待推进</option>
+              <option value="done">已读完 / 已看完</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">完成百分比 (0 - 100)</label>
+            <input type="number" id="em-pct" min="0" max="100" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-2col">
+          <div>
+            <label class="field-label">当前所处进度</label>
+            <input type="text" id="em-progress" placeholder="如：第4章 / P120 或 S02E05" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-label">下一阶段目标备注</label>
+            <input type="text" id="em-next-goal" placeholder="如：本周读到P180" style="width:100%;" />
+          </div>
+        </div>
+        <div class="form-2col">
+          <div>
+            <label class="field-label">评分 (/10)</label>
+            <input type="number" id="em-rating" min="0" max="10" step="0.5" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-label">随记 / 最打动我的地方</label>
+            <input type="text" id="em-review" placeholder="核心收获或触动点" style="width:100%;" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="sm danger hidden" id="btn-del-media" onclick="deleteMediaItem()">删除条目</button>
+        <button class="sm" onclick="closeModal('modal-media')">取消</button>
+        <button class="primary sm" onclick="saveMediaModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. SEED DATA: SEQUENTIAL 6-STAGE 127 BOOKS + 54 SHOWS
+   ========================================================================== */
+const READING_MOODS = [
+  { label: "此刻脑子累、想笑、想回血", items: "001《别闹了，费曼先生！》/ 005《不便的便利店》/ 010《寻路中国》" },
+  { label: "深夜情绪发闷、想安静独处", items: "002《悉达多》/ 004《沉思录》/ 006《呼吸》/ 009《局外人》" },
+  { label: "研途卡壳、被导师或发表压得焦虑", items: "011《A PhD Is Not Enough》/ 012《不发表，就出局》/ 015《生命中的重要他人》" },
+  { label: "想理清职业杠杆与变现方向", items: "003《纳瓦尔宝典》/ 023《黑客与画家》/ 024《穷查理宝典》/ 026《我看见的世界》" },
+  { label: "想补亲密关系与高情商沟通课", items: "038《非暴力沟通》/ 040《亲密关系》/ 041《爱的艺术》/ 039《关键对话》" },
+  { label: "想防合作暗亏与中年傲气翻车", items: "051《反脆弱》/ 053《原则》/ 055《美国陷阱》/ 075《万历十五年》" }
+];
+
+const WATCHING_MOODS = [
+  { label: "此刻脑子累、想看慢节奏搞笑又有共鸣", items: "01《重启人生》/ 02《硅谷》/ 05《足球教练》/ 06《机智医生生活》" },
+  { label: "想花两小时安静治愈/松弛降火", items: "03《心灵捕手》/ 04《完美的日子》" },
+  { label: "受了窝囊气、想看高智商嘴毒解压", items: "09《胜者即是正义》/ 12《棒球大联盟》" },
+  { label: "想看硬核科技、商业博弈找干劲", items: "17《天道》/ 19《奔腾年代》/ 20《亿万图谋》/ 23《亿万》" },
+  { label: "想给感情沟通或顺风心态打预防针", items: "18《婚姻故事》/ 36《绝命毒师》/ 38《大明王朝1566》" },
+  { label: "精力满格、想看烧脑意识与科幻哲学", items: "43《人生切割术》/ 44《万神殿》/ 45《降临》/ 51《开发者》" }
+];
+
+const BOOK_STAGES = [
+  "第一阶段｜当下回血与降火 (001—010)",
+  "第二阶段｜冬末重启与科研破局 (011—022)",
+  "第三阶段｜丁未顺风与全面兑现 (023—050)",
+  "第四阶段｜高压抗压与现实规则 (051—074)",
+  "第五阶段｜登顶护航与防飘必修 (075—103)",
+  "第六阶段｜华盖精神圣殿 (104—127)"
+];
+
+const SHOW_STAGES = [
+  "第一阶段｜当下回血：慢节奏与共鸣 (01—08)",
+  "第二阶段｜情绪解套与重启斗志 (09—16)",
+  "第三阶段｜丁未顺风兑现 (17—26)",
+  "第四阶段｜高压抗压与规则博弈 (27—35)",
+  "第五阶段｜登顶护航与防飘警示 (36—42)",
+  "第六阶段｜华盖精神圣殿 (43—54)"
+];
+
+const RAW_BOOKS = [
+  ["nb001",0,"《别闹了，费曼先生！》","理查德·费曼｜✨新增","爆笑反形式主义，眼下低电量期最佳回血神书"],
+  ["nb002",0,"《悉达多》","赫尔曼·黑塞｜豆瓣 9.1","极短通透，专治清高执拗与深夜独处内耗"],
+  ["nb003",0,"《纳瓦尔宝典》","埃里克·乔根森｜✨新增","短小精悍，趁安静蓄能期理清“专长与杠杆”"],
+  ["nb004",0,"《沉思录》","马可·奥勒留｜✨新增","床头情绪盾牌，随手翻两页即可切断无意义纠结"],
+  ["nb005",0,"《不便的便利店》","金浩然｜豆瓣 7.3","慢节奏温暖小故事，电量归零时无脑放松"],
+  ["nb006",0,"《呼吸（译林幻系列）》","特德·姜｜豆瓣 8.5","高智商哲学科幻短篇，不累脑且极易共鸣"],
+  ["nb007",0,"《你一生的故事（译林幻系列）》","特德·姜","时间、语言与宿命的顶级短篇集，后劲极强"],
+  ["nb008",0,"《山》","刘慈欣","极短快读，重燃对未知与科研探索的纯粹好奇心"],
+  ["nb009",0,"《局外人》","阿尔贝·加缪","疏离感与真实自我，契合孤辰流月的独处心境"],
+  ["nb010",0,"《寻路中国：从乡村到工厂的自驾之旅》","彼得·海斯勒","松弛好读的纪实游记，把视线从自身焦虑拉向广阔世界"],
+  ["nb011",1,"《A PhD Is Not Enough: A Guide to Survival in Science》","彼得·费贝尔曼｜豆瓣 8.6","极薄极硬核的科研生存指南，专治高压师徒与竞争内耗"],
+  ["nb012",1,"《不发表，就出局》","李连江","拆解学术发表与研究产出的底层规则，务实不画饼"],
+  ["nb013",1,"《学者的术与道》","李连江","学术志业、实用方法论与个人现实的平衡"],
+  ["nb014",1,"《Unwritten Rules of PhD Research 3e》","Marian Petre","读研与科研界隐性潜规则手册"],
+  ["nb015",1,"《生命中的重要他人：导师之于研究生》","朱婉儿、吕淼华等","看懂并妥善应对“巳申刑合”式高压导学关系"],
+  ["nb016",1,"《The compleat academic : a career guide》","学术职业发展路径全景参考",""],
+  ["nb017",1,"《科学究竟是什么》","A.F.查尔默斯｜豆瓣 8.5","夯实科研底层逻辑与科学哲学框架"],
+  ["nb018",1,"《金字塔原理（麦肯锡40年经典培训教材）》","芭芭拉·明托｜豆瓣 7.9","论文写作、汇报与高密度思考的提效利器"],
+  ["nb019",1,"《金字塔原理2 - 实战篇》","芭芭拉·明托","结构化拆解复杂问题的实战演练"],
+  ["nb020",1,"《写作好故事的科学原理》","威尔·斯托尔","提升叙事感染力，让硬核逻辑更容易打动人"],
+  ["nb021",1,"《工作、消费主义和新穷人》","齐格蒙特·鲍曼｜豆瓣 8.3","拆解现代工作伦理陷阱，减轻无意义内卷焦虑"],
+  ["nb022",1,"《登天的感觉：我在哈佛大学做心理咨询》","岳晓东｜豆瓣 7.7","真实心理咨询案例，轻松掌握情绪自我疏导"],
+  ["nb023",2,"《黑客与画家》","保罗·格雷厄姆｜✨新增","硬核技术大脑的独立思考与财富本质，精准对标职业方向"],
+  ["nb024",2,"《穷查理宝典：查理·芒格智慧箴言录》","查理·芒格｜豆瓣 8.5","搭建跨学科多元思维模型，把智商升级为长期决策力"],
+  ["nb025",2,"《思考，快与慢》","丹尼尔·卡尼曼｜✨新增","识别高智商大脑的盲区与过度自信偏误"],
+  ["nb026",2,"《我看见的世界：李飞飞自传》","李飞飞｜豆瓣 8.8","AI顶级学者跨界产业的完整心路，高度契合你的进阶路径"],
+  ["nb027",2,"《芯片简史（文津图书奖作品）》","汪波｜豆瓣 8.8","精密硬件与半导体演进史，“火炼真金”赛道的绝佳故事"],
+  ["nb028",2,"《芯片战争：世界最关键技术的争夺战》","克里斯·米勒","地缘、资本与顶级科技产业链博弈"],
+  ["nb029",2,"《史蒂夫·乔布斯传（修订版）》","沃尔特·艾萨克森｜豆瓣 9.2","极致偏执、产品直觉与硬核技术商业化典范"],
+  ["nb030",2,"《创新者：一群技术狂人和鬼才程序员如何改变世界》","沃尔特·艾萨克森｜豆瓣 8.5","计算机与互联网硬核群像史"],
+  ["nb031",2,"《黄仁勋：英伟达之芯》","斯蒂芬·威特｜豆瓣 7.2","极端高压管理、硬核技术赌注与商业登顶"],
+  ["nb032",2,"《生命3.0》","迈克斯·泰格马克","人工智能时代的未来图景与终极追问"],
+  ["nb033",2,"《终极算法：机器学习和人工智能如何重塑世界》","佩德罗·多明戈斯","机器学习五大流派全景梳理"],
+  ["nb034",2,"《技术陷阱：从工业革命到AI时代，技术创新下的资本、劳动与权力》","卡尔·贝内迪克特·弗雷｜豆瓣 7.8","看清AI浪潮下的职场红利与替代风险"],
+  ["nb035",2,"《第二次机器革命》","埃里克·布莱恩约弗森、安德鲁·麦卡菲","数字化与智能时代生产力跃升逻辑"],
+  ["nb036",2,"《奇点更近：未来20年的人工智能神预测》","雷·库兹韦尔｜豆瓣 7.4","未来二十年技术奇点趋势前瞻"],
+  ["nb037",2,"《时势：周期波动下的国家、社会和个人》","小Lin｜豆瓣 7.3","轻松建立宏观经济与金融周期视角"],
+  ["nb038",2,"《非暴力沟通》","马歇尔·卢森堡｜✨新增","桃花年必修：化解“一讲道理就嘴毒伤人”的沟通协议"],
+  ["nb039",2,"《关键对话：如何高效能沟通》","约瑟夫·格雷尼 等","高冲突、高利害关系下的冷静沟通利器"],
+  ["nb040",2,"《亲密关系》","罗兰·米勒｜✨新增","实证心理学经典教材，用数据和模型讲透亲密关系底层规律"],
+  ["nb041",2,"《爱的艺术》","埃里希·弗洛姆｜✨新增","极薄极犀利，戳破“把恋爱当条件匹配”的功利幻觉"],
+  ["nb042",2,"《原生家庭：如何修补自己的性格缺陷》","苏珊·福沃德 等｜豆瓣 8.3","拆解深层安全感缺失与潜意识防御模式"],
+  ["nb043",2,"《女性与权力：一份宣言》","玛丽·比尔德｜豆瓣 8.6","极薄好读，帮理智大脑理解伴侣的处境与视角"],
+  ["nb044",2,"《一个29岁女博士离婚记》","露西花","高学历女性视角下的现实婚姻与博弈样本"],
+  ["nb045",2,"《人性的弱点（果麦经典）》","戴尔·卡耐基","基础人情世故与日常社交润滑剂"],
+  ["nb046",2,"《为女权辩护：关于政治及道德问题的批判》","玛丽·沃斯通克拉夫特","现代性别平等思想源头经典"],
+  ["nb047",2,"《女性的权利（果麦经典）》","玛丽·沃斯通克拉夫特","（与046同原著不同译本，二选一即可）"],
+  ["nb048",2,"《第五项修炼：学习型组织的艺术与实践》","彼得·圣吉","系统动力学思维与现代团队管理"],
+  ["nb049",2,"《人类简史：从动物到上帝》","尤瓦尔·赫拉利","宏大叙事与智人演化脉络"],
+  ["nb050",2,"《未来简史：从智人到智神》","尤瓦尔·赫拉利｜豆瓣 8.4","算法、生物技术与人类未来位置"],
+  ["nb051",3,"《反脆弱》","纳西姆·塔勒布｜✨新增","双申七杀格局本命手册：将波动与高压转化为变强燃料"],
+  ["nb052",3,"《置身事内：中国政府与经济发展》","兰小欢｜豆瓣 9.1","走出象牙塔，看懂真实社会的组织激励与利益机制"],
+  ["nb053",3,"《原则》","瑞·达利欧｜✨新增","专治合作内耗：把合作边界与权责分配彻底规则化"],
+  ["nb054",3,"《沧浪之水》","阎真｜豆瓣 8.5","极度写实，直击读书人的清高尊严与现实规则的剧烈碰撞"],
+  ["nb055",3,"《美国陷阱》","弗雷德里克·皮耶鲁齐、马修·阿伦｜豆瓣 8.3","跨国商业竞争、长臂管辖与合规风险的血泪教材"],
+  ["nb056",3,"《法律常识全知道》","春之霖、赵广娜","补足底线合规常识，防范职场合同与合作权益暗坑"],
+  ["nb057",3,"《法理学（第四版）》","舒国滢","理解法律与规则体系运转的底层逻辑"],
+  ["nb058",3,"《乌合之众（译文经典）》","古斯塔夫·勒庞｜豆瓣 8.2","群体情绪与舆论非理性拆解"],
+  ["nb059",3,"《江城》","彼得·海斯勒","细腻平实的地方社会观察"],
+  ["nb060",3,"《县乡中国：县域治理现代化》","杨华","基层治理与真实中国社会运行肌理"],
+  ["nb061",3,"《当代中国的中央地方关系》","周飞舟、谭明智","理解体制上下博弈与财政分配逻辑"],
+  ["nb062",3,"《黄河边的中国》","曹锦清","经典乡土社会田野调查"],
+  ["nb063",3,"《中国的奇迹：发展战略与经济改革（30周年纪念版）》","林毅夫、蔡昉、李周","中国经济改革底层逻辑"],
+  ["nb064",3,"《扫地出门：美国城市的贫穷与暴利》","马修·德斯蒙德｜豆瓣 8.4","普利策奖佳作，穿透底层住房与资本暴利逻辑"],
+  ["nb065",3,"《美国的反智传统》","理查德·霍夫施塔特｜豆瓣 8.1","理解知识分子、精英与大众政治张力的经典"],
+  ["nb066",3,"《美国怎么了：绝望的死亡与资本主义的未来（第二版）》","安妮·凯斯、安格斯·迪顿","诺奖得主对社会撕裂的硬核数据分析"],
+  ["nb067",3,"《制造贫困：一个美国问题》","马修·德斯蒙德","剖析结构性贫困与利益分配机制"],
+  ["nb068",3,"《美国的分裂：对多元文化社会的思考》","小阿瑟·M.施莱辛格","族群认同与社会共识的瓦解"],
+  ["nb069",3,"《穷白垃圾》","南西·艾森伯格","美国阶层固化的四百年隐秘史"],
+  ["nb070",3,"《艰难时代：亲历美国大萧条》","斯特兹·特克尔｜豆瓣 7.3","口述史视角下的经济危机个体记忆"],
+  ["nb071",3,"《帝国为什么衰落：罗马、美国与西方的未来》","约翰·拉普利、彼得·希瑟｜豆瓣 7.6","大历史跨度下的霸权兴衰周期"],
+  ["nb072",3,"《今日简史：人类命运大议题》","尤瓦尔·赫拉利｜豆瓣 8.1","当下科技、全球化与社会的关键议题"],
+  ["nb073",3,"《教父三部曲》","马里奥·普佐","极致的冷静、利益权衡与规则秩序，高压期解闷爽读"],
+  ["nb074",3,"《枪炮、病菌与钢铁》","贾雷德·戴蒙德｜豆瓣 8.7","宏大跨学科因果推演的经典范本"],
+  ["nb075",4,"《万历十五年》","黄仁宇｜✨新增","防中年“伤官见官”头号警示录：看清孤勇锋芒撞上严密制度的代价"],
+  ["nb076",4,"《天朝的崩溃：鸦片战争再研究（修订版）》","茅海建｜豆瓣 9.4","冷静克制的史学考证，看清系统性傲慢与信息失真的后果"],
+  ["nb077",4,"《筚路维艰》","萧冬连｜豆瓣 9.5","理解当代中国历史转折与艰难探索逻辑的顶级佳作"],
+  ["nb078",4,"《中国史纲（国民阅读经典）》","张荫麟｜豆瓣 9.4","文笔极美、举重若轻的古代史通识神作"],
+  ["nb079",4,"《传统十论（增订珍藏版）》","秦晖｜豆瓣 9.2","极具穿透力的制度史与文化结构辨析"],
+  ["nb080",4,"《东晋门阀政治》","田余庆｜豆瓣 9.5","顶级政治史逻辑推演，门阀与皇权的动态平衡术"],
+  ["nb081",4,"《论中国》","亨利·基辛格｜豆瓣 9.0","西方顶级战略家视角下的围棋博弈思维"],
+  ["nb082",4,"《毛泽东选集（全四卷）》","人民出版社｜豆瓣 9.4","顶级的矛盾分析法、战略定力与逆风翻盘实战教科书"],
+  ["nb083",4,"《毛泽东读书笔记精讲（全四册）》","陈晋主编","以史为鉴的高阶读书与决策方法"],
+  ["nb084",4,"《全球化与国家竞争：新兴七国比较研究》","温铁军｜豆瓣 8.6","宏观地缘与国家发展比较"],
+  ["nb085",4,"《去依附》","董筱丹、温铁军","国家自主发展与经济周期分析"],
+  ["nb086",4,"《告别百年激进：中国的现代化问题》","温铁军","现代化路径反思"],
+  ["nb087",4,"《儒教中国及其现代命运（三部曲）》","列文森｜豆瓣 8.8","传统价值体系在现代转型中的断裂与重构"],
+  ["nb088",4,"《中华帝国的衰落》","魏斐德｜豆瓣 7.7","明清之际的王朝周期剖析"],
+  ["nb089",4,"《红星照耀中国》","埃德加·斯诺","经典历史现场纪实"],
+  ["nb090",4,"《漫长的革命》","埃德加·斯诺","延续视角下的中国变迁记录"],
+  ["nb091",4,"《一九八四（译文经典）》","乔治·奥威尔｜豆瓣 9.5","极权、语言操控与个体独立思考的终极寓言"],
+  ["nb092",4,"《动物农场》","乔治·奥威尔","极短极犀利的权力异化政治寓言"],
+  ["nb093",4,"《菊花与刀》","鲁思·本尼迪克特｜豆瓣 8.2","理解日本文化底色与国民性格的经典之作"],
+  ["nb094",4,"《哈耶克作品集：通往奴役之路/自由宪章/致命的自负》","哈耶克","警惕“理性自负”的经典思想集"],
+  ["nb095",4,"《阿拉伯的劳伦斯：战争、谎言、帝国愚行与现代中东的形成》","斯科特·安德森｜豆瓣 8.9","顶尖谋略与宏大政治博弈"],
+  ["nb096",4,"《艾伦·图灵传》","安德鲁·霍奇斯","孤傲算法天才与时代规则的残酷碰撞"],
+  ["nb097",4,"《维特根斯坦传：天才之为责任》","瑞·蒙克（王宇光译）｜豆瓣 9.1","高华盖、极致追求纯粹与自我折磨的深刻镜像"],
+  ["nb098",4,"《王伟：全球政治势力全解析（全4册）》","王伟","全球地缘格局科普读物"],
+  ["nb099",4,"《毛泽东传（全6卷）》","中共中央文献研究室","权威长篇历史传记"],
+  ["nb100",4,"《实录毛泽东（1-4）（新版套装1893年-1976年）》","李捷、于俊道","细节丰满的纪实全传"],
+  ["nb101",4,"《毛泽东文集（全八卷）》","中共中央文献研究室编｜豆瓣 9.5","系统文献研究参考"],
+  ["nb102",4,"《不一样的中国史·全13册（附概念民国1册）》","杨照","体系化的现代视角中国史（适合长期当案头书慢刷）"],
+  ["nb103",4,"《讲给大家的中国历史（套装共9册）》","杨照","（与102同作者中国史系列，可按篇幅偏好二选一）"],
+  ["nb104",5,"《哥德尔、艾舍尔、巴赫——集异璧之大成》","侯世达｜豆瓣 9.4","跨数学、逻辑、AI与意识的顶级烧脑奇书"],
+  ["nb105",5,"《意识探秘：意识的神经生物学研究》","克里斯托夫·科赫｜豆瓣 8.6","脑科学与意识本质的硬核探索"],
+  ["nb106",5,"《心智探奇：人类心智的起源与进化》","史蒂芬·平克｜豆瓣 8.1","认知科学与心智运转逻辑"],
+  ["nb107",5,"《语言本能》","史蒂芬·平克","人类语言与思维的底层架构"],
+  ["nb108",5,"《现实+：每个虚拟世界都是一个新的现实》","大卫·查默斯","虚拟现实、模拟假说与哲学边界"],
+  ["nb109",5,"《技术与文明》","刘易斯·芒福德","技术演进与人类社会形态的深度剖析"],
+  ["nb110",5,"《太空漫游四部曲》","阿瑟·克拉克｜豆瓣 8.9","宇宙尺度下的硬核科幻史诗"],
+  ["nb111",5,"《仿生人会梦见电子羊吗？》","菲利普·迪克｜豆瓣 8.2","赛博朋克源头，追问人性与共情"],
+  ["nb112",5,"《神经漫游者》","威廉·吉布森｜豆瓣 8.1","赛博空间经典科幻"],
+  ["nb113",5,"《雪崩》","尼尔·斯蒂芬森｜豆瓣 7.8","元宇宙与信息过载寓言"],
+  ["nb114",5,"《凿空（刘亮程作品）》","刘亮程｜豆瓣 8.7","沉静厚重、充满大地气息的慢节奏文学"],
+  ["nb115",5,"《一个孤独漫步者的遐想》","让-雅克·卢梭","独处、自省与内心宁静的古典散文"],
+  ["nb116",5,"《孤独与沉思》","苏利·普吕多姆","安静克制的哲思随笔"],
+  ["nb117",5,"《梵高传（全三部）》","格雷高里·怀特·史密斯","天才、敏感与燃烧的生命"],
+  ["nb118",5,"《世界的苦难：布尔迪厄的社会调查》","皮埃尔·布尔迪厄｜豆瓣 9.2","宏大而悲悯的现代社会结构众生相"],
+  ["nb119",5,"《社会契约论》","让-雅克·卢梭","现代政治哲学基石"],
+  ["nb120",5,"《理性时代（译文经典）》","托马斯·潘恩｜豆瓣 7.4","启蒙运动时期的独立理性宣言"],
+  ["nb121",5,"《国富论（套装上下册）》","亚当·斯密｜豆瓣 8.3","现代经济学与市场分工源头"],
+  ["nb122",5,"《资本论（1-3）（套装共3册）》","马克思","剖析资本循环与剩余价值的思想巨著"],
+  ["nb123",5,"《历史研究（上、下）》","阿诺德·汤因比｜豆瓣 8.4","宏大文明兴衰模型"],
+  ["nb124",5,"《汤因比著作集（套装全7册）》","阿诺德·汤因比","（套装已含123《历史研究》，按需选读其余分册）"],
+  ["nb125",5,"《展望21世纪》","池田大作、汤因比","两位思想家的跨世纪文明对话"],
+  ["nb126",5,"《战争与和平（全2册）》","列夫·托尔斯泰","宏大时代与个人命运的巅峰长篇"],
+  ["nb127",5,"《巴黎圣母院（名家名人译）》","维克多·雨果","浪漫主义经典，人性美丑的强烈对照"]
+];
+
+const RAW_SHOWS = [
+  ["ns01",0,"《重启人生》Brush Up Life","日剧","当下首推：慢节奏、高频冷幽默、友情与人生选择的顶级共鸣"],
+  ["ns02",0,"《硅谷》Silicon Valley","美剧","单集半小时爆笑解压，顺手演练硬核技术男的创业避坑"],
+  ["ns03",0,"《心灵捕手》Good Will Hunting","电影","两小时温柔治愈：拆解高智商人群“嘴硬怕受伤”的防备机制"],
+  ["ns04",0,"《完美的日子》Perfect Days","电影","极简慢节奏，在日常微光里给紧绷神经彻底降温"],
+  ["ns05",0,"《足球教练》Ted Lasso","美剧","零内耗、温暖爆笑的团队治愈喜剧"],
+  ["ns06",0,"《机智医生生活》","韩剧","慢节奏职业日常、极度舒适的成年人友情与顶级下饭神剧"],
+  ["ns07",0,"《去有风的地方》","国产剧","纯松弛降火，放空大脑的慢生活疗愈"],
+  ["ns08",0,"《请回答1988》","韩剧","笑中带泪的烟火日常，友情与亲情的终极共鸣"],
+  ["ns09",1,"《胜者即是正义》Legal High","日剧","行走的“丁火伤官”嘴替：极速逻辑、毒舌反说教，郁闷时一集爽翻"],
+  ["ns10",1,"《爆裂鼓手》Whiplash","电影","高压师徒、野心与极致突破，精准照见高压科研/职场张力"],
+  ["ns11",1,"《未生》","韩剧","真实职场成长与组织规则，越看越有代入感"],
+  ["ns12",1,"《棒球大联盟》","韩剧","数据与策略驱动的团队改革，逻辑极爽、毫不拖沓"],
+  ["ns13",1,"《我的大叔》","韩剧","压抑现实中的深沉相互理解，后劲极深的疗愈神剧"],
+  ["ns14",1,"《我的解放日志》","韩剧","反精神麻木、自我认识与慢节奏人生思索"],
+  ["ns15",1,"《后翼弃兵》The Queen's Gambit","美剧","高智商天赋、孤独感与破局成长，节奏极佳"],
+  ["ns16",1,"《生活大爆炸》The Big Bang Theory","美剧","长期下饭首选：看天才谢尔顿在磨合中一点点补齐情商课"],
+  ["ns17",2,"《天道》","国产剧","商业博弈、底层认知与人性"],
+  ["ns18",2,"《婚姻故事》Marriage Story","电影","2027桃花年必看警示：戒掉把亲密关系当“学术答辩”的毒舌病"],
+  ["ns19",2,"《奔腾年代》Halt and Catch Fire","美剧","硬核技术革命、创业激情、合伙人摩擦与动人成长"],
+  ["ns20",2,"《亿万图谋》The Billion Dollar Code","欧美剧","技术创新、专利诉讼与资本博弈，短小精悍"],
+  ["ns21",2,"《大江大河》","国产剧","硬核技术人才在时代浪潮中的务实突围与坚守"],
+  ["ns22",2,"《繁花》","国产剧","商业竞争、资本搏杀与精致人情世故"],
+  ["ns23",2,"《亿万》Billions","美剧","量化金融、偏财商战与高端规则对决"],
+  ["ns24",2,"《新闻编辑室》The Newsroom","美剧","高密度逻辑台词、职业理想与独立判断"],
+  ["ns25",2,"《苦尽柑来遇见你》","韩剧","跨越岁月的爱情、家庭羁绊与人生冷暖"],
+  ["ns26",2,"《人世间》","国产剧","扎根土地的家庭亲情与普通人命运长卷"],
+  ["ns27",3,"《切尔诺贝利》Chernobyl","欧美剧","科学真相、工程伦理与庞大官僚谎言的极致碰撞"],
+  ["ns28",3,"《奥本海默》Oppenheimer","电影","顶尖科学家置身政治权力与历史责任漩涡的震撼写照"],
+  ["ns29",3,"《秘密森林》","韩剧","冷静理智、抽丝剥茧的权力悬疑与制度博弈"],
+  ["ns30",3,"《边水往事》","国产剧","复杂江湖里的生存规则、人情账与人性底线"],
+  ["ns31",3,"《信号》","韩剧","跨时空悬疑、执着正义与命运改写"],
+  ["ns32",3,"《漫长的季节》","国产剧","时代洪流、命运悬疑与“往前看，别回头”的深沉释怀"],
+  ["ns33",3,"《东城梦魇》Mare of Easttown","美剧","紧凑硬核悬疑与家庭创伤的真实修复"],
+  ["ns34",3,"《觉醒年代》","国产剧","思想启蒙、理想主义与至暗时刻的破局力量"],
+  ["ns35",3,"《疑犯追踪》Person of Interest","美剧","人工智能、算法博弈与社会伦理的长篇神剧"],
+  ["ns36",4,"《绝命毒师》Breaking Bad","美剧","终极防飘警示录：看顶尖科研大脑如何被膨胀傲气吞噬（先看此部）"],
+  ["ns37",4,"《风骚律师》Better Call Saul","美剧","同辈暗战、规则缝隙、尊严与选择（紧接《绝命毒师》）"],
+  ["ns38",4,"《大明王朝1566》","国产剧","权力、利益、制度与锋芒分寸的国产剧巅峰教科书"],
+  ["ns39",4,"《火线》The Wire","美剧","冷静宏大的社会结构解剖与制度困境史诗"],
+  ["ns40",4,"《浴血黑帮》Peaky Blinders","英剧","家族野心、冷酷商业扩张与权力博弈"],
+  ["ns41",4,"《为全人类》For All Mankind","美剧","硬核航天技术、大国竞争与文明视野"],
+  ["ns42",4,"《苍穹浩瀚》The Expanse","美剧","宇宙尺度下的政治、文明与资源争夺"],
+  ["ns43",5,"《人生切割术》Severance","美剧","工作异化、记忆切割与个体自由的顶级悬疑寓言"],
+  ["ns44",5,"《万神殿》Pantheon","深度动画","数字生命、意识上传与文明演化的硬核神作"],
+  ["ns45",5,"《降临》Arrival","电影","语言、非线性时间与明知结局仍勇敢选择的温柔力量"],
+  ["ns46",5,"《楚门的世界》The Truman Show","电影","打破预设剧本、走向真实自由的永恒经典"],
+  ["ns47",5,"《机械姬》Ex Machina","电影","密室图灵测试、人工智能与极致心理操控"],
+  ["ns48",5,"《冥王》PLUTO","深度动画","人工智能、战争创伤与人性悲悯的深度重塑"],
+  ["ns49",5,"《这个男人来自地球》The Man from Earth","电影","极简纯对话，一场横跨万年历史与认知的脑力风暴"],
+  ["ns50",5,"《银翼杀手2049》Blade Runner 2049","电影","孤独美学、虚假记忆与生命意义的视听巅峰"],
+  ["ns51",5,"《开发者》Devs","美剧","量子计算、决定论与自由意志的冷峻思辨"],
+  ["ns52",5,"《拾荒者统治》Scavengers Reign","深度动画","奇观异星生态、生命演化与人与自然的震撼想象"],
+  ["ns53",5,"《众生万相》Pluribus","欧美剧","集体意识与个体自由的脑洞探索"],
+  ["ns54",5,"《守望尘世》The Leftovers","美剧","存在主义、失落感与直面无常的人生意义"]
+];
+
+/* ==========================================================================
+   2. STATE, DEVICE SYNC CONFIG & MIGRATION
+   ========================================================================== */
+const STORAGE_KEY = "grad_life_planner_v1";
+const SYNC_CFG_KEY = "grad_sync_cfg_v1";
+
+const DEFAULT_MODULES = {
+  literature: { id: "literature", name: "看文献", type: "time", color: "#4a6fa5" },
+  coding:     { id: "coding",     name: "复现代码", type: "time", color: "#5c7a67" },
+  writing:    { id: "writing",    name: "写论文", type: "time", color: "#7a5c8a" },
+  watching:   { id: "watching",   name: "追剧",   type: "media", color: "#c27d38" },
+  reading:    { id: "reading",    name: "读书",   type: "media", color: "#3b8286" },
+  sleep:      { id: "sleep",      name: "睡眠",   type: "sleep", color: "#6d7280" },
+  exercise:   { id: "exercise",   name: "锻炼",   type: "exercise", color: "#4e8a55" }
+};
+const DEFAULT_MODULE_ORDER = ["literature", "coding", "writing", "watching", "reading", "sleep", "exercise"];
+
+const DEFAULT_HOME_PANELS = {
+  summary: { id: "summary", name: "今日 KPI 与时间分布" },
+  modulesSummary: { id: "modulesSummary", name: "今日各板块记录汇总" },
+  todos: { id: "todos", name: "今日待办与规划快照" },
+  diary: { id: "diary", name: "自我日记" },
+  heatmap: { id: "heatmap", name: "近35天投入热力图" }
+};
+const DEFAULT_HOME_PANEL_ORDER = ["summary", "modulesSummary", "todos", "diary", "heatmap"];
+
+function getLocalDateStr(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function hydrateBooks() {
+  return RAW_BOOKS.map(([id, stageIdx, title, meta, note], idx) => ({
+    id, cat: BOOK_STAGES[stageIdx], stageIdx, title, meta, note,
+    status: idx === 0 ? "active" : "todo",
+    progress: "", pct: 0, nextGoal: "", rating: "", review: "", updatedAt: 0
+  }));
+}
+
+function hydrateShows() {
+  return RAW_SHOWS.map(([id, stageIdx, title, meta, note], idx) => ({
+    id, cat: SHOW_STAGES[stageIdx], stageIdx, title, meta, note,
+    status: idx === 0 ? "active" : "todo",
+    progress: "", pct: 0, nextGoal: "", rating: "", review: "", updatedAt: 0
+  }));
+}
+
+function defaultState() {
+  return {
+    version: 4,
+    listVersion: 2,
+    tombstones: [], // track recent deleted IDs so cross-device sync doesn't resurrect deletions
+    settings: {
+      theme: "light",
+      layoutCols: 1,
+      moduleOrder: [...DEFAULT_MODULE_ORDER],
+      moduleOrderUpdatedAt: 0,
+      homePanelOrder: [...DEFAULT_HOME_PANEL_ORDER],
+      homePanelOrderUpdatedAt: 0,
+      visiblePanels: { timer: true, summary: true, modulesSummary: true, todos: true, diary: true, heatmap: true },
+      visibleModules: { literature: true, coding: true, writing: true, watching: true, reading: true, sleep: true, exercise: true },
+      diaryBlurred: false,
+      historyRange: 14
+    },
+    timer: {
+      mode: "stopwatch", pomoMins: 25, running: false, startTs: 0, accumulatedMs: 0,
+      category: "literature", linkId: "", note: ""
+    },
+    plans: [
+      {
+        id: "plan_sample_1",
+        name: "当前科研主线（示例，可修改）",
+        cat: "科研论文",
+        deadline: "",
+        updatedAt: 0,
+        steps: [
+          { id: "st1", text: "精读 10 篇核心领域文献", done: false },
+          { id: "st2", text: "跑通 Baseline 复现代码", done: false },
+          { id: "st3", text: "整理实验数据并撰写初稿", done: false }
+        ]
+      }
+    ],
+    papers: [],
+    codeTasks: [],
+    writingSections: [
+      { id: "ws1", title: "Introduction & Related Work", status: "todo", words: 0, targetWords: 2000, planId: "", note: "", updatedAt: 0 },
+      { id: "ws2", title: "Method 方法部分与架构图", status: "todo", words: 0, targetWords: 2500, planId: "", note: "", updatedAt: 0 },
+      { id: "ws3", title: "Experiments 实验与消融分析", status: "todo", words: 0, targetWords: 2500, planId: "", note: "", updatedAt: 0 }
+    ],
+    books: hydrateBooks(),
+    booksOrderUpdatedAt: 0,
+    shows: hydrateShows(),
+    showsOrderUpdatedAt: 0,
+    days: {}
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const def = defaultState();
+    return {
+      ...def, ...parsed, listVersion: 2,
+      tombstones: Array.isArray(parsed.tombstones) ? parsed.tombstones : [],
+      settings: {
+        ...def.settings, ...(parsed.settings || {}),
+        moduleOrder: Array.isArray(parsed.settings?.moduleOrder) && parsed.settings.moduleOrder.length === DEFAULT_MODULE_ORDER.length ? parsed.settings.moduleOrder : def.settings.moduleOrder,
+        homePanelOrder: Array.isArray(parsed.settings?.homePanelOrder) && parsed.settings.homePanelOrder.length === DEFAULT_HOME_PANEL_ORDER.length ? parsed.settings.homePanelOrder : def.settings.homePanelOrder,
+        visiblePanels: { ...def.settings.visiblePanels, ...(parsed.settings?.visiblePanels || {}) },
+        visibleModules: { ...def.settings.visibleModules, ...(parsed.settings?.visibleModules || {}) }
+      },
+      timer: { ...def.timer, ...(parsed.timer || {}) },
+      plans: Array.isArray(parsed.plans) ? parsed.plans : def.plans,
+      papers: Array.isArray(parsed.papers) ? parsed.papers : def.papers,
+      codeTasks: Array.isArray(parsed.codeTasks) ? parsed.codeTasks : def.codeTasks,
+      writingSections: Array.isArray(parsed.writingSections) ? parsed.writingSections : def.writingSections,
+      books: Array.isArray(parsed.books) && parsed.books.length ? parsed.books : def.books,
+      shows: Array.isArray(parsed.shows) && parsed.shows.length ? parsed.shows : def.shows,
+      days: parsed.days || {}
+    };
+  } catch (e) { return defaultState(); }
+}
+
+function loadSyncConfig() {
+  try {
+    const raw = localStorage.getItem(SYNC_CFG_KEY);
+    if (raw) return { enabled: false, owner: "", repo: "", branch: "main", path: "data.json", token: "", passphrase: "", remember: true, lastSyncedAt: 0, lastRemoteSha: "", ...JSON.parse(raw) };
+  } catch (e) {}
+  return { enabled: false, owner: "", repo: "", branch: "main", path: "data.json", token: "", passphrase: "", remember: true, lastSyncedAt: 0, lastRemoteSha: "" };
+}
+
+let state = loadState();
+let syncCfg = loadSyncConfig();
+let syncRuntime = { status: syncCfg.enabled ? "pending" : "off", msg: "" }; // off | synced | syncing | pending | err
+let syncPushTimer = null;
+let lastAutoPullAt = 0;
+
+let currentDate = getLocalDateStr();
+let currentTab = "home";
+let planFilter = "all";
+let sortMode = typeof window !== "undefined" && window.innerWidth > 768;
+let mediaUiState = {
+  watching: { search: "", stage: "all", status: "all", showMoods: false, showSide: true },
+  reading:  { search: "", stage: "all", status: "all", showMoods: false, showSide: true }
+};
+let pendingImportData = null;
+
+function getOrderedModules() {
+  return (state.settings.moduleOrder || DEFAULT_MODULE_ORDER).map(id => DEFAULT_MODULES[id]).filter(Boolean);
+}
+
+function addTombstone(id) {
+  if (!id) return;
+  if (!Array.isArray(state.tombstones)) state.tombstones = [];
+  if (!state.tombstones.includes(id)) state.tombstones.push(id);
+  if (state.tombstones.length > 250) state.tombstones = state.tombstones.slice(-250);
+}
+
+function saveState(triggerCloudPush = true) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { showToast("本地存储空间不足，请先导出备份！"); }
+  if (triggerCloudPush && syncCfg.enabled && syncCfg.token && syncCfg.passphrase) {
+    setSyncStatus("pending", "待同步");
+    clearTimeout(syncPushTimer);
+    syncPushTimer = setTimeout(() => { syncPushNow(false); }, 2500);
+  }
+}
+
+function ensureDay(dateStr) {
+  if (!state.days[dateStr]) {
+    state.days[dateStr] = {
+      todos: [], sessions: [],
+      sleep: { bed: "", wake: "", hours: "", napMins: 0, quality: "", tags: [], note: "", updatedAt: 0 },
+      exercise: { items: [] },
+      diary: { mood: "", text: "", updatedAt: "", updatedTs: 0 }
+    };
+  }
+  const d = state.days[dateStr];
+  if (!d.todos) d.todos = [];
+  if (!d.sessions) d.sessions = [];
+  if (!d.sleep) d.sleep = { bed: "", wake: "", hours: "", napMins: 0, quality: "", tags: [], note: "", updatedAt: 0 };
+  if (!d.sleep.tags) d.sleep.tags = [];
+  if (!d.exercise) d.exercise = { items: [] };
+  if (!d.diary) d.diary = { mood: "", text: "", updatedAt: "", updatedTs: 0 };
+  return d;
+}
+
+/* ==========================================================================
+   3. WEB CRYPTO (AES-GCM) + GITHUB PRIVATE REPO SMART MERGE SYNC
+   ========================================================================== */
+function bytesToBase64(bytes) {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64) {
+  const clean = b64.replace(/\s+/g, "");
+  const bin = atob(clean);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function utf8ToBase64(str) { return bytesToBase64(new TextEncoder().encode(str)); }
+function base64ToUtf8(b64) { return new TextDecoder().decode(base64ToBytes(b64)); }
+
+async function deriveAesKey(passphrase, saltBytes, iterations = 150000) {
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error("当前页面非 HTTPS 安全环境，无法启用浏览器端到端加密");
+  }
+  const baseKey = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
+    baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+}
+
+async function encryptStateEnvelope(obj, passphrase) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKey(passphrase, salt, 150000);
+  const plainBytes = new TextEncoder().encode(JSON.stringify(obj));
+  const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plainBytes);
+  return JSON.stringify({
+    encrypted: true,
+    alg: "AES-GCM",
+    kdf: "PBKDF2-SHA256",
+    iterations: 150000,
+    salt: bytesToBase64(salt),
+    iv: bytesToBase64(iv),
+    ciphertext: bytesToBase64(new Uint8Array(cipherBuf)),
+    updatedAt: Date.now()
+  }, null, 2);
+}
+
+async function decryptStateEnvelope(rawText, passphrase) {
+  const parsed = JSON.parse(rawText);
+  if (!parsed || !parsed.encrypted) return parsed;
+  const salt = base64ToBytes(parsed.salt);
+  const iv = base64ToBytes(parsed.iv);
+  const cipher = base64ToBytes(parsed.ciphertext);
+  const key = await deriveAesKey(passphrase, salt, parsed.iterations || 150000);
+  try {
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  } catch (e) {
+    throw new Error("解密失败：请检查你的加密口令是否与云端一致");
+  }
+}
+
+function setSyncStatus(status, msg = "") {
+  syncRuntime = { status, msg };
+  const dot = document.getElementById("sync-dot");
+  const lbl = document.getElementById("sync-label");
+  if (!dot || !lbl) return;
+  dot.className = "sync-dot";
+  if (status === "synced") { dot.classList.add("ok"); lbl.textContent = "已同步"; }
+  else if (status === "syncing") { dot.classList.add("pending"); lbl.textContent = "同步中"; }
+  else if (status === "pending") { dot.classList.add("pending"); lbl.textContent = "待同步"; }
+  else if (status === "err") { dot.classList.add("err"); lbl.textContent = "同步异常"; }
+  else { lbl.textContent = "未同步"; }
+}
+
+function saveSyncConfigToStorage() {
+  const toSave = { ...syncCfg };
+  if (!toSave.remember) { toSave.token = ""; toSave.passphrase = ""; }
+  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(toSave));
+}
+
+function getSyncStatePayload(src) {
+  return {
+    version: src.version,
+    listVersion: 2,
+    tombstones: src.tombstones || [],
+    settings: {
+      moduleOrder: src.settings.moduleOrder,
+      moduleOrderUpdatedAt: src.settings.moduleOrderUpdatedAt || 0,
+      homePanelOrder: src.settings.homePanelOrder,
+      homePanelOrderUpdatedAt: src.settings.homePanelOrderUpdatedAt || 0
+    },
+    plans: src.plans,
+    papers: src.papers,
+    codeTasks: src.codeTasks,
+    writingSections: src.writingSections,
+    books: src.books,
+    booksOrderUpdatedAt: src.booksOrderUpdatedAt || 0,
+    shows: src.shows,
+    showsOrderUpdatedAt: src.showsOrderUpdatedAt || 0,
+    days: src.days
+  };
+}
+
+function mergeStates(local, remote) {
+  if (!remote || typeof remote !== "object") return local;
+  const tombSet = new Set([...(local.tombstones || []), ...(remote.tombstones || [])]);
+  const mergedTomb = [...tombSet].slice(-250);
+
+  const mergeById = (arrA = [], arrB = []) => {
+    const map = new Map();
+    [...arrA, ...arrB].forEach(item => {
+      if (!item || !item.id || tombSet.has(item.id)) return;
+      const cur = map.get(item.id);
+      if (!cur || (item.updatedAt || item.ts || 0) >= (cur.updatedAt || cur.ts || 0)) {
+        map.set(item.id, item);
+      }
+    });
+    return [...map.values()];
+  };
+
+  // Merge days
+  const mergedDays = {};
+  const allDayKeys = new Set([...Object.keys(local.days || {}), ...Object.keys(remote.days || {})]);
+  allDayKeys.forEach(dStr => {
+    const a = local.days[dStr], b = remote.days[dStr];
+    if (!a) { mergedDays[dStr] = b; return; }
+    if (!b) { mergedDays[dStr] = a; return; }
+    const sleepA = a.sleep || {}, sleepB = b.sleep || {};
+    const useSleepB = (sleepB.updatedAt || 0) > (sleepA.updatedAt || 0) || (!sleepA.hours && sleepB.hours);
+    const diaryA = a.diary || {}, diaryB = b.diary || {};
+    const useDiaryB = (diaryB.updatedTs || 0) > (diaryA.updatedTs || 0) || (!(diaryA.text || "").trim() && (diaryB.text || "").trim());
+    mergedDays[dStr] = {
+      todos: mergeById(a.todos, b.todos),
+      sessions: mergeById(a.sessions, b.sessions),
+      sleep: useSleepB ? sleepB : sleepA,
+      exercise: { items: mergeById(a.exercise?.items, b.exercise?.items) },
+      diary: useDiaryB ? diaryB : diaryA
+    };
+  });
+
+  // Merge media preserving order of newer listOrder timestamp
+  const rank = { todo: 0, active: 1, done: 2 };
+  const mergeMedia = (listA = [], tsA = 0, listB = [], tsB = 0) => {
+    const primary = tsB > tsA ? listB : listA;
+    const secondary = tsB > tsA ? listA : listB;
+    const secMap = new Map(secondary.map(x => [x.id, x]));
+    const seen = new Set();
+    const res = [];
+    primary.forEach(it => {
+      if (tombSet.has(it.id)) return;
+      seen.add(it.id);
+      const other = secMap.get(it.id);
+      if (!other) { res.push(it); return; }
+      const useOther = (other.updatedAt || 0) > (it.updatedAt || 0) ||
+        ((other.updatedAt || 0) === (it.updatedAt || 0) && ((rank[other.status] || 0) > (rank[it.status] || 0) || (other.pct || 0) > (it.pct || 0)));
+      res.push(useOther ? other : it);
+    });
+    secondary.forEach(it => { if (!seen.has(it.id) && !tombSet.has(it.id)) res.push(it); });
+    return res;
+  };
+
+  const rSet = remote.settings || {};
+  const lSet = local.settings;
+  const modOrder = (rSet.moduleOrderUpdatedAt || 0) > (lSet.moduleOrderUpdatedAt || 0) && Array.isArray(rSet.moduleOrder)
+    ? rSet.moduleOrder : lSet.moduleOrder;
+  const panelOrder = (rSet.homePanelOrderUpdatedAt || 0) > (lSet.homePanelOrderUpdatedAt || 0) && Array.isArray(rSet.homePanelOrder)
+    ? rSet.homePanelOrder : lSet.homePanelOrder;
+
+  return {
+    ...local,
+    tombstones: mergedTomb,
+    settings: {
+      ...lSet,
+      moduleOrder: modOrder,
+      moduleOrderUpdatedAt: Math.max(lSet.moduleOrderUpdatedAt || 0, rSet.moduleOrderUpdatedAt || 0),
+      homePanelOrder: panelOrder,
+      homePanelOrderUpdatedAt: Math.max(lSet.homePanelOrderUpdatedAt || 0, rSet.homePanelOrderUpdatedAt || 0)
+    },
+    plans: mergeById(local.plans, remote.plans),
+    papers: mergeById(local.papers, remote.papers),
+    codeTasks: mergeById(local.codeTasks, remote.codeTasks),
+    writingSections: mergeById(local.writingSections, remote.writingSections),
+    books: mergeMedia(local.books, local.booksOrderUpdatedAt, remote.books, remote.booksOrderUpdatedAt),
+    booksOrderUpdatedAt: Math.max(local.booksOrderUpdatedAt || 0, remote.booksOrderUpdatedAt || 0),
+    shows: mergeMedia(local.shows, local.showsOrderUpdatedAt, remote.shows, remote.showsOrderUpdatedAt),
+    showsOrderUpdatedAt: Math.max(local.showsOrderUpdatedAt || 0, remote.showsOrderUpdatedAt || 0),
+    days: mergedDays
+  };
+}
+
+async function ghFetchRemote() {
+  const { owner, repo, branch, path, token, passphrase } = syncCfg;
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
+  const res = await fetch(url, {
+    method: "GET",
+    cache: "no-store",
+    headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+  });
+  if (res.status === 404) return { exists: false, sha: null, remoteState: null };
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`GitHub 拉取失败 (${res.status}): ${txt.slice(0, 120)}`);
+  }
+  const data = await res.json();
+  const rawStr = base64ToUtf8(data.content || "");
+  const remoteState = rawStr.trim() ? await decryptStateEnvelope(rawStr, passphrase) : null;
+  return { exists: true, sha: data.sha, remoteState };
+}
+
+async function ghPutRemote(payloadObj, sha) {
+  const { owner, repo, branch, path, token, passphrase } = syncCfg;
+  const encryptedStr = await encryptStateEnvelope(payloadObj, passphrase);
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+  const body = {
+    message: `sync: ${new Date().toISOString()}`,
+    content: utf8ToBase64(encryptedStr),
+    branch
+  };
+  if (sha) body.sha = sha;
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+  if (res.status === 409 || res.status === 422) {
+    const err = new Error("SHA_CONFLICT");
+    err.isConflict = true;
+    throw err;
+  }
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`GitHub 上传失败 (${res.status}): ${txt.slice(0, 120)}`);
+  }
+  const data = await res.json();
+  return data.content?.sha || "";
+}
+
+async function syncPullAndMerge(interactive = false) {
+  if (!syncCfg.enabled || !syncCfg.token || !syncCfg.passphrase) return;
+  setSyncStatus("syncing");
+  try {
+    const { exists, sha, remoteState } = await ghFetchRemote();
+    if (!exists || !remoteState) {
+      // Push local initial data
+      const newSha = await ghPutRemote(getSyncStatePayload(state), sha);
+      syncCfg.lastRemoteSha = newSha;
+    } else {
+      syncCfg.lastRemoteSha = sha;
+      state = mergeStates(state, remoteState);
+      saveState(false);
+      renderNavTabs(); renderTimerUI(); renderCurrentPage();
+    }
+    syncCfg.lastSyncedAt = Date.now();
+    saveSyncConfigToStorage();
+    setSyncStatus("synced");
+    if (interactive) showToast("云端同步完成");
+  } catch (e) {
+    setSyncStatus("err", e.message);
+    if (interactive) showToast(e.message);
+  }
+}
+
+async function syncPushNow(interactive = false) {
+  if (!syncCfg.enabled || !syncCfg.token || !syncCfg.passphrase) return;
+  setSyncStatus("syncing");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      let sha = syncCfg.lastRemoteSha;
+      if (!sha) {
+        const check = await ghFetchRemote();
+        if (check.exists && check.remoteState) {
+          state = mergeStates(state, check.remoteState);
+          saveState(false);
+        }
+        sha = check.sha;
+      }
+      const newSha = await ghPutRemote(getSyncStatePayload(state), sha);
+      syncCfg.lastRemoteSha = newSha;
+      syncCfg.lastSyncedAt = Date.now();
+      saveSyncConfigToStorage();
+      setSyncStatus("synced");
+      if (interactive) showToast("已加密上传到 GitHub");
+      return;
+    } catch (e) {
+      if (e.isConflict && attempt < 2) {
+        try {
+          const check = await ghFetchRemote();
+          syncCfg.lastRemoteSha = check.sha;
+          if (check.remoteState) {
+            state = mergeStates(state, check.remoteState);
+            saveState(false);
+            renderNavTabs(); renderTimerUI(); renderCurrentPage();
+          }
+          continue;
+        } catch (inner) {
+          setSyncStatus("err", inner.message);
+          if (interactive) showToast(inner.message);
+          return;
+        }
+      }
+      setSyncStatus("err", e.message);
+      if (interactive) showToast(e.message);
+      return;
+    }
+  }
+}
+
+function openSyncModal() {
+  document.getElementById("sync-security-warn").classList.toggle("hidden", window.isSecureContext !== false && !!(window.crypto && window.crypto.subtle));
+  document.getElementById("sync-owner").value = syncCfg.owner || "";
+  document.getElementById("sync-repo").value = syncCfg.repo || "";
+  document.getElementById("sync-branch").value = syncCfg.branch || "main";
+  document.getElementById("sync-path").value = syncCfg.path || "data.json";
+  document.getElementById("sync-token").value = syncCfg.token || "";
+  document.getElementById("sync-pass").value = syncCfg.passphrase || "";
+  document.getElementById("sync-remember").checked = syncCfg.remember !== false;
+  const lastStr = syncCfg.lastSyncedAt ? new Date(syncCfg.lastSyncedAt).toLocaleString() : "从未";
+  document.getElementById("sync-status-detail").textContent = `上次同步：${lastStr}${syncRuntime.msg ? ` ｜ ${syncRuntime.msg}` : ""}`;
+  openModal("modal-sync");
+}
+
+function readSyncForm() {
+  syncCfg.owner = document.getElementById("sync-owner").value.trim();
+  syncCfg.repo = document.getElementById("sync-repo").value.trim();
+  syncCfg.branch = document.getElementById("sync-branch").value.trim() || "main";
+  syncCfg.path = document.getElementById("sync-path").value.trim() || "data.json";
+  syncCfg.token = document.getElementById("sync-token").value.trim();
+  syncCfg.passphrase = document.getElementById("sync-pass").value;
+  syncCfg.remember = document.getElementById("sync-remember").checked;
+  if (!syncCfg.owner || !syncCfg.repo || !syncCfg.token || !syncCfg.passphrase) {
+    showToast("请完整填写用户名、仓库名、Token 和加密口令");
+    return false;
+  }
+  syncCfg.enabled = true;
+  saveSyncConfigToStorage();
+  return true;
+}
+
+async function saveAndSyncNow() {
+  if (!readSyncForm()) return;
+  closeModal("modal-sync");
+  await syncPullAndMerge(true);
+  await syncPushNow(false);
+}
+
+async function manualForcePull() {
+  if (!readSyncForm()) return;
+  if (!confirm("确定用云端数据覆盖本机当前数据吗？")) return;
+  setSyncStatus("syncing");
+  try {
+    const { exists, sha, remoteState } = await ghFetchRemote();
+    if (!exists || !remoteState) { showToast("云端暂无数据文件"); setSyncStatus("pending"); return; }
+    state = { ...defaultState(), ...remoteState, timer: state.timer, settings: { ...defaultState().settings, ...state.settings, ...(remoteState.settings || {}) } };
+    syncCfg.lastRemoteSha = sha;
+    syncCfg.lastSyncedAt = Date.now();
+    saveSyncConfigToStorage();
+    saveState(false);
+    applyTheme(); renderNavTabs(); applyLayout(); renderTimerUI(); renderCurrentPage();
+    setSyncStatus("synced");
+    closeModal("modal-sync");
+    showToast("已用云端覆盖本机");
+  } catch (e) { setSyncStatus("err", e.message); showToast(e.message); }
+}
+
+async function manualForcePush() {
+  if (!readSyncForm()) return;
+  if (!confirm("确定用本机当前数据覆盖云端吗？")) return;
+  try {
+    const check = await ghFetchRemote();
+    syncCfg.lastRemoteSha = check.sha;
+    await syncPushNow(true);
+    closeModal("modal-sync");
+  } catch (e) { setSyncStatus("err", e.message); showToast(e.message); }
+}
+
+function clearSyncConfig() {
+  if (!confirm("确定清除本机保存的 GitHub Token 与加密口令吗？（本地记录数据保留）")) return;
+  syncCfg = { enabled: false, owner: "", repo: "", branch: "main", path: "data.json", token: "", passphrase: "", remember: true, lastSyncedAt: 0, lastRemoteSha: "" };
+  localStorage.removeItem(SYNC_CFG_KEY);
+  setSyncStatus("off");
+  closeModal("modal-sync");
+  showToast("已清除本机同步凭据");
+}
+
+/* ==========================================================================
+   4. HELPERS & GENERIC SORTING
+   ========================================================================== */
+function escHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function uid(prefix = "id") { return prefix + "_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+function fmtMins(mins) {
+  mins = Math.round(Number(mins) || 0);
+  if (mins <= 0) return "0m";
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return h === 0 ? `${m}m` : (m === 0 ? `${h}h` : `${h}h ${m}m`);
+}
+function fmtClock(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(totalSec / 3600), Math.floor((totalSec % 3600) / 60), totalSec % 60].map(v => String(v).padStart(2, "0")).join(":");
+}
+function getWeekdayCN(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][new Date(y, m - 1, d).getDay()];
+}
+function addDays(dateStr, delta) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() + delta);
+  return getLocalDateStr(dt);
+}
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove("show"), 2500);
+}
+function playSoftChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25].forEach((freq, idx) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.2 + 0.5);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.2); osc.stop(ctx.currentTime + idx * 0.2 + 0.52);
+    });
+  } catch (e) {}
+}
+function getModName(id) { return DEFAULT_MODULES[id]?.name || id; }
+function getLinkLabel(cat, linkId) {
+  if (!linkId) return "";
+  if (cat === "reading") return state.books.find(b => b.id === linkId)?.title || "";
+  if (cat === "watching") return state.shows.find(s => s.id === linkId)?.title || "";
+  return state.plans.find(p => p.id === linkId)?.name || "";
+}
+function getDayModuleTotals(day) {
+  const totals = { literature: 0, coding: 0, writing: 0, watching: 0, reading: 0, exercise: 0 };
+  (day.sessions || []).forEach(s => { if (totals[s.category] !== undefined) totals[s.category] += s.mins; });
+  (day.exercise?.items || []).forEach(x => { totals.exercise += x.mins; });
+  return totals;
+}
+function moveArrayItem(arr, fromIdx, toIdx) {
+  if (fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length || fromIdx === toIdx) return false;
+  const [moved] = arr.splice(fromIdx, 1); arr.splice(toIdx, 0, moved);
+  return true;
+}
+
+let dragCtx = null;
+function onDragStart(e, kind, idx) { dragCtx = { kind, idx }; e.dataTransfer.effectAllowed = "move"; }
+function onDragOver(e) { e.preventDefault(); e.currentTarget.classList.add("drag-over"); }
+function onDragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
+function onDropSort(e, kind, targetIdx) {
+  e.preventDefault(); e.currentTarget.classList.remove("drag-over");
+  if (!dragCtx || dragCtx.kind !== kind) return;
+  const fromIdx = dragCtx.idx; dragCtx = null;
+  if (fromIdx === targetIdx) return;
+  if (kind === "todo") moveArrayItem(ensureDay(currentDate).todos, fromIdx, targetIdx);
+  else if (kind === "plan") moveArrayItem(state.plans, fromIdx, targetIdx);
+  else if (kind === "paper") moveArrayItem(state.papers, fromIdx, targetIdx);
+  else if (kind === "codeTask") moveArrayItem(state.codeTasks, fromIdx, targetIdx);
+  else if (kind === "writingSec") moveArrayItem(state.writingSections, fromIdx, targetIdx);
+  else if (kind === "reading") { moveArrayItem(state.books, fromIdx, targetIdx); state.booksOrderUpdatedAt = Date.now(); }
+  else if (kind === "watching") { moveArrayItem(state.shows, fromIdx, targetIdx); state.showsOrderUpdatedAt = Date.now(); }
+  else if (kind === "modOrder") { moveArrayItem(state.settings.moduleOrder, fromIdx, targetIdx); state.settings.moduleOrderUpdatedAt = Date.now(); renderNavTabs(); renderTimerCategoryOptions(); renderColumnModal(); }
+  else if (kind === "panelOrder") { moveArrayItem(state.settings.homePanelOrder, fromIdx, targetIdx); state.settings.homePanelOrderUpdatedAt = Date.now(); renderColumnModal(); }
+  saveState(true); renderCurrentPage();
+}
+
+/* ==========================================================================
+   5. THEME, DATE, LAYOUT, NAVIGATION
+   ========================================================================== */
+function applyTheme() {
+  const t = state.settings.theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("btn-theme").textContent = t === "dark" ? "🌙" : "☀";
+  const mc = document.getElementById("meta-theme-color");
+  if (mc) mc.content = t === "dark" ? "#191919" : "#fbfbfa";
+}
+function toggleTheme() { state.settings.theme = state.settings.theme === "dark" ? "light" : "dark"; applyTheme(); saveState(false); }
+
+function toggleSortMode() {
+  sortMode = !sortMode;
+  document.getElementById("btn-sort-mode").classList.toggle("active-pill", sortMode);
+  renderCurrentPage();
+}
+
+function toggleMobileTimerExpand() {
+  const card = document.getElementById("timer-section");
+  const collapsed = card.classList.toggle("mobile-collapsed");
+  document.getElementById("btn-timer-expand").textContent = collapsed ? "更多 ▾" : "收起 ▴";
+}
+
+function renderNavTabs() {
+  const mods = getOrderedModules();
+  document.getElementById("main-tabs").innerHTML = [
+    `<button class="main-tab ${currentTab === "home" ? "active" : ""}" data-tab="home" onclick="switchTab('home')">首页</button>`,
+    ...mods.map(m => `<button class="main-tab ${currentTab === m.id ? "active" : ""}" data-tab="${m.id}" onclick="switchTab('${m.id}')"><span class="tab-dot" style="background:${m.color}"></span>${m.name}</button>`)
+  ].join("");
+}
+
+function renderTimerCategoryOptions() {
+  const sel = document.getElementById("timer-category");
+  const mods = getOrderedModules().filter(m => m.id !== "sleep");
+  sel.innerHTML = mods.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+  sel.value = state.timer.category || mods[0].id;
+}
+
+function applyLayout() {
+  const cols = state.settings.layoutCols || 1;
+  const container = document.getElementById("app-container");
+  container.classList.remove("home-cols-1", "home-cols-2", "home-cols-3", "page-wide");
+  container.classList.add(currentTab === "home" ? `home-cols-${cols}` : "page-wide");
+  document.getElementById("layout-badge").textContent = { 1: "单栏", 2: "双栏", 3: "三栏" }[cols] || "单栏";
+  [1, 2, 3].forEach(n => document.getElementById(`pick-col-${n}`)?.classList.toggle("active-pill", cols === n));
+  document.getElementById("timer-section").classList.toggle("hidden", !(state.settings.visiblePanels.timer && currentTab !== "plans"));
+  document.getElementById("btn-sort-mode").classList.toggle("active-pill", sortMode);
+}
+function setLayoutCols(n) { state.settings.layoutCols = n; applyLayout(); saveState(false); renderCurrentPage(); }
+function setDate(val) { if (!val) return; currentDate = val; renderDateHeader(); renderCurrentPage(); }
+function shiftDate(delta) { setDate(addDays(currentDate, delta)); }
+function goToday() { setDate(getLocalDateStr()); }
+function renderDateHeader() {
+  document.getElementById("date-picker").value = currentDate;
+  const todayStr = getLocalDateStr(), wk = getWeekdayCN(currentDate);
+  document.getElementById("weekday-label").textContent = currentDate === todayStr ? `${wk} · 今天` : wk;
+  document.getElementById("btn-today").classList.toggle("hidden", currentDate === todayStr);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".main-tab").forEach(el => el.classList.toggle("active", el.dataset.tab === tab));
+  document.getElementById("btn-nav-plans").classList.toggle("active-pill", tab === "plans");
+  const timerCats = ["literature", "coding", "writing", "watching", "reading", "exercise"];
+  if (!state.timer.running && timerCats.includes(tab) && state.timer.category !== tab) {
+    state.timer.category = tab; state.timer.linkId = ""; saveState(false); renderTimerUI();
+  }
+  applyLayout();
+  renderCurrentPage();
+  window.scrollTo({ top: 0 });
+}
+
+function renderCurrentPage() {
+  const root = document.getElementById("page-root");
+  if (currentTab === "home") root.innerHTML = renderHomePage();
+  else if (currentTab === "literature") root.innerHTML = renderLiteraturePage();
+  else if (currentTab === "coding") root.innerHTML = renderCodingPage();
+  else if (currentTab === "writing") root.innerHTML = renderWritingPage();
+  else if (currentTab === "watching") root.innerHTML = renderMediaPage("watching");
+  else if (currentTab === "reading") root.innerHTML = renderMediaPage("reading");
+  else if (currentTab === "sleep") root.innerHTML = renderSleepPage();
+  else if (currentTab === "exercise") root.innerHTML = renderExercisePage();
+  else if (currentTab === "plans") root.innerHTML = renderPlansPage();
+}
+
+/* ==========================================================================
+   6. TIMER ENGINE
+   ========================================================================== */
+function getTimerElapsedMs() {
+  const t = state.timer;
+  return !t.running ? (t.accumulatedMs || 0) : (t.accumulatedMs || 0) + Math.max(0, Date.now() - t.startTs);
+}
+function renderTimerUI() {
+  const t = state.timer;
+  document.getElementById("mode-stopwatch").classList.toggle("active", t.mode === "stopwatch");
+  document.getElementById("mode-pomodoro").classList.toggle("active", t.mode === "pomodoro");
+  const pomoBox = document.getElementById("pomodoro-presets");
+  pomoBox.classList.toggle("hidden", t.mode !== "pomodoro");
+  pomoBox.style.display = t.mode === "pomodoro" ? "inline-flex" : "none";
+  document.getElementById("pomo-mins").value = t.pomoMins || 25;
+  renderTimerCategoryOptions();
+  document.getElementById("timer-note").value = t.note || "";
+  populateTimerLinks();
+  updateTimerTick();
+}
+function populateTimerLinks() {
+  const cat = state.timer.category, sel = document.getElementById("timer-link");
+  let opts = `<option value="">-- 不关联具体项 --</option>`;
+  if (cat === "reading" || cat === "watching") {
+    const list = cat === "reading" ? state.books : state.shows;
+    const active = list.filter(x => x.status === "active"), nextUp = list.filter(x => x.status === "todo").slice(0, 5);
+    if (active.length) { opts += `<optgroup label="正在推进">`; active.forEach(x => opts += `<option value="${x.id}">${escHtml(x.title)}</option>`); opts += `</optgroup>`; }
+    if (nextUp.length) { opts += `<optgroup label="顺位靠前">`; nextUp.forEach(x => opts += `<option value="${x.id}">${escHtml(x.title)}</option>`); opts += `</optgroup>`; }
+  } else if (["literature", "coding", "writing"].includes(cat) && state.plans.length) {
+    opts += `<optgroup label="关联长期规划">`; state.plans.forEach(p => opts += `<option value="${p.id}">${escHtml(p.name)}</option>`); opts += `</optgroup>`;
+  }
+  sel.innerHTML = opts; sel.value = state.timer.linkId || "";
+}
+function setTimerMode(mode) { if (state.timer.running) { showToast("请先暂停或结束当前计时"); return; } state.timer.mode = mode; state.timer.accumulatedMs = 0; saveState(false); renderTimerUI(); }
+function updatePomodoroMins(val) { state.timer.pomoMins = Math.max(1, Math.min(180, Number(val) || 25)); saveState(false); updateTimerTick(); }
+function onTimerCategoryChange() { state.timer.category = document.getElementById("timer-category").value; state.timer.linkId = ""; saveState(false); populateTimerLinks(); updateTimerTick(); }
+document.getElementById("timer-link").addEventListener("change", (e) => { state.timer.linkId = e.target.value; saveState(false); });
+document.getElementById("timer-note").addEventListener("input", (e) => { state.timer.note = e.target.value; saveState(false); });
+function toggleTimer() {
+  const t = state.timer;
+  if (t.running) { t.accumulatedMs = getTimerElapsedMs(); t.running = false; t.startTs = 0; }
+  else { t.running = true; t.startTs = Date.now(); }
+  saveState(false); updateTimerTick();
+}
+function resetTimer() { state.timer.running = false; state.timer.startTs = 0; state.timer.accumulatedMs = 0; saveState(false); updateTimerTick(); }
+function finishTimer() {
+  const elapsedMs = getTimerElapsedMs(), mins = Math.max(1, Math.round(elapsedMs / 60000));
+  if (elapsedMs < 15000 && !confirm("当前计时不足 15 秒，仍要按 1 分钟记入今日记录吗？")) return;
+  const cat = state.timer.category, note = document.getElementById("timer-note").value.trim(), linkId = document.getElementById("timer-link").value, targetDate = getLocalDateStr();
+  if (cat === "exercise") addExerciseItem(targetDate, "锻炼", mins, "中等", note || "计时锻炼");
+  else addSession(targetDate, cat, mins, note, linkId);
+  state.timer.running = false; state.timer.startTs = 0; state.timer.accumulatedMs = 0; state.timer.note = "";
+  document.getElementById("timer-note").value = "";
+  saveState(true); updateTimerTick();
+  showToast(currentDate !== targetDate ? `已记入今天 (${targetDate})：${getModName(cat)} ${fmtMins(mins)}` : `已入账：${getModName(cat)} ${fmtMins(mins)}`);
+  renderCurrentPage();
+}
+function startQuickTimerFor(cat, linkId = "", note = "") {
+  if (state.timer.running && !confirm("当前有计时正在进行，要重置并切换到新任务吗？")) return;
+  state.timer.category = cat; state.timer.linkId = linkId; state.timer.note = note;
+  state.timer.accumulatedMs = 0; state.timer.running = true; state.timer.startTs = Date.now();
+  saveState(false); renderTimerUI(); window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast(`已开始计时：${getModName(cat)}`);
+}
+function updateTimerTick() {
+  const t = state.timer, elapsed = getTimerElapsedMs(), disp = document.getElementById("timer-display"), btn = document.getElementById("btn-timer-start");
+  let shownStr = "";
+  if (t.mode === "pomodoro") {
+    const totalMs = (t.pomoMins || 25) * 60 * 1000, rem = totalMs - elapsed;
+    if (t.running && rem <= 0) {
+      t.running = false; t.accumulatedMs = totalMs; t.startTs = 0; saveState(false); playSoftChime();
+      showToast(`番茄钟完成 (${t.pomoMins}分钟)！请点击“入账”保存。`); shownStr = "00:00:00";
+    } else shownStr = fmtClock(Math.max(0, rem));
+  } else shownStr = fmtClock(elapsed);
+  disp.textContent = shownStr;
+  disp.classList.toggle("running", t.running);
+  btn.textContent = t.running ? "暂停" : (elapsed > 0 ? "继续" : "开始");
+  document.title = t.running ? `▶ ${shownStr} · ${getModName(t.category)} | 研途日常` : "研途日常与规划";
+}
+setInterval(updateTimerTick, 500);
+
+/* ==========================================================================
+   7. CORE DATA MUTATIONS
+   ========================================================================== */
+function addSession(dateStr, category, mins, note = "", linkId = "", extra = {}) {
+  const now = Date.now();
+  ensureDay(dateStr).sessions.push({
+    id: uid("ses"), category, mins: Math.max(1, Math.round(mins)), note: note.trim(),
+    linkId, linkLabel: getLinkLabel(category, linkId),
+    subType: extra.subType || "", titleOrTarget: extra.titleOrTarget || "", wordCount: Number(extra.wordCount) || 0,
+    ts: now, updatedAt: now
+  });
+  saveState(true);
+}
+function deleteSession(dateStr, sesId) {
+  addTombstone(sesId);
+  const d = ensureDay(dateStr); d.sessions = d.sessions.filter(s => s.id !== sesId); saveState(true); renderCurrentPage();
+}
+function addExerciseItem(dateStr, kind, mins, intensity = "中等", note = "") {
+  const now = Date.now();
+  ensureDay(dateStr).exercise.items.push({ id: uid("ex"), kind: kind || "锻炼", mins: Math.max(1, Math.round(mins)), intensity, note: note.trim(), ts: now, updatedAt: now });
+  saveState(true);
+}
+function deleteExerciseItem(dateStr, id) {
+  addTombstone(id);
+  const d = ensureDay(dateStr); d.exercise.items = d.exercise.items.filter(x => x.id !== id); saveState(true); renderCurrentPage();
+}
+function calcExerciseStreak() {
+  let streak = 0, ptr = getLocalDateStr();
+  if ((state.days[ptr]?.exercise?.items?.length || 0) === 0) ptr = addDays(ptr, -1);
+  while ((state.days[ptr]?.exercise?.items?.length || 0) > 0) { streak++; ptr = addDays(ptr, -1); }
+  return streak;
+}
+
+/* ==========================================================================
+   8. PAGE: 首页
+   ========================================================================== */
+function renderHomePage() {
+  const day = ensureDay(currentDate);
+  const cols = state.settings.layoutCols || 1;
+  const vp = state.settings.visiblePanels;
+  const order = state.settings.homePanelOrder || DEFAULT_HOME_PANEL_ORDER;
+
+  const builders = {
+    summary: () => renderHomeKpiSummary(day),
+    modulesSummary: () => renderHomeModulesSummary(day),
+    todos: () => renderTodosAndPlansCard(day),
+    diary: () => renderDiaryCard(day),
+    heatmap: () => renderHeatmapCard()
+  };
+
+  const activeCards = order.filter(id => vp[id] && builders[id]).map(id => ({ id, html: builders[id]() }));
+  if (cols === 1) return `<div class="grid-1">${activeCards.map(c => c.html).join("")}</div>`;
+  if (cols === 2) {
+    const left = activeCards.filter((_, i) => i % 2 === 0).map(c => c.html).join("");
+    const right = activeCards.filter((_, i) => i % 2 === 1).map(c => c.html).join("");
+    return `<div class="grid-2"><div class="col-stack">${left}</div><div class="col-stack">${right}</div></div>`;
+  }
+  const c1 = activeCards.filter((_, i) => i % 3 === 0).map(c => c.html).join("");
+  const c2 = activeCards.filter((_, i) => i % 3 === 1).map(c => c.html).join("");
+  const c3 = activeCards.filter((_, i) => i % 3 === 2).map(c => c.html).join("");
+  return `<div class="grid-3"><div class="col-stack">${c1}</div><div class="col-stack">${c2}</div><div class="col-stack">${c3}</div></div>`;
+}
+
+function renderHomeKpiSummary(day) {
+  const totals = getDayModuleTotals(day);
+  const researchMins = totals.literature + totals.coding + totals.writing;
+  const sumMins = Object.values(totals).reduce((a, b) => a + b, 0);
+  const sleepHours = day.sleep?.hours ? `${day.sleep.hours}h` : "未记";
+  const doneTodos = (day.todos || []).filter(t => t.done).length;
+  const mods = getOrderedModules();
+
+  let barHtml = "";
+  if (sumMins > 0) {
+    mods.filter(m => m.id !== "sleep").forEach(m => {
+      const v = totals[m.id] || 0;
+      if (v > 0) barHtml += `<div class="dist-seg" style="width:${(v / sumMins * 100).toFixed(1)}%; background:${m.color};"></div>`;
+    });
+  }
+
+  return `
+    <div class="card">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title">今日总览（${currentDate}）</div>
+        <span class="card-meta">科研 ${fmtMins(researchMins)} · 待办 ${doneTodos}/${day.todos.length}</span>
+      </div>
+      <div class="kpi-grid">${mods.map(m => `
+        <div class="kpi-box" onclick="switchTab('${m.id}')">
+          <div class="kpi-label"><span class="tab-dot" style="background:${m.color}"></span>${m.name}</div>
+          <div class="kpi-val">${m.id === "sleep" ? sleepHours : fmtMins(totals[m.id])}</div>
+        </div>`).join("")}</div>
+      <div class="dist-bar">${barHtml}</div>
+    </div>
+  `;
+}
+
+function renderHomeModulesSummary(day) {
+  const vm = state.settings.visibleModules, totals = getDayModuleTotals(day), mods = getOrderedModules();
+  const rows = mods.filter(m => vm[m.id]).map(mod => {
+    let body = "";
+    if (["literature", "coding", "writing"].includes(mod.id)) {
+      const list = (day.sessions || []).filter(s => s.category === mod.id);
+      body = list.length
+        ? list.map(s => `<div class="muted" style="margin-top:3px;">• <strong>${fmtMins(s.mins)}</strong>${s.subType ? ` [${escHtml(s.subType)}]` : ""}${s.titleOrTarget ? ` ${escHtml(s.titleOrTarget)}` : ""}${s.note ? `：${escHtml(s.note)}` : ""}</div>`).join("")
+        : `<div class="muted" style="margin-top:3px;">今日暂无记录</div>`;
+    } else if (mod.id === "watching" || mod.id === "reading") {
+      const isBook = mod.id === "reading", list = isBook ? state.books : state.shows;
+      const doneCnt = list.filter(x => x.status === "done").length;
+      const activeIdx = list.findIndex(x => x.status === "active"), active = list.filter(x => x.status === "active");
+      const nextTodo = list.find((x, i) => x.status === "todo" && (activeIdx === -1 || i > activeIdx));
+      const activeTxt = active.length ? active.map(x => `#${String(list.indexOf(x) + 1).padStart(isBook ? 3 : 2, "0")} ${escHtml(x.title)}（${escHtml(x.progress || "在推进")} ${x.pct || 0}%）`).join("；") : "暂未设置";
+      body = `<div class="muted" style="margin-top:3px;">• 进度：${doneCnt}/${list.length} ｜ 当前：${activeTxt}</div><div class="muted">• 下一顺位：${nextTodo ? escHtml(nextTodo.title) : "全部完成"}${totals[mod.id] ? ` ｜ 今日 ${fmtMins(totals[mod.id])}` : ""}</div>`;
+    } else if (mod.id === "sleep") {
+      const s = day.sleep;
+      body = (s.hours || s.bed || s.wake) ? `<div class="muted" style="margin-top:3px;">• ${s.bed || "?"} ~ ${s.wake || "?"}（${s.hours || "?"}h${s.napMins ? ` + 午休${s.napMins}m` : ""}）${s.quality ? `｜${s.quality}` : ""}</div>` : `<div class="muted" style="margin-top:3px;">今日暂未记录睡眠</div>`;
+    } else if (mod.id === "exercise") {
+      const items = day.exercise.items || [];
+      body = items.length ? items.map(x => `<div class="muted" style="margin-top:3px;">• ${escHtml(x.kind)} ${fmtMins(x.mins)}（${escHtml(x.intensity || "中等")}）${x.note ? `：${escHtml(x.note)}` : ""}</div>`).join("") : `<div class="muted" style="margin-top:3px;">今日暂未锻炼（连击 ${calcExerciseStreak()} 天）</div>`;
+    }
+    return `
+      <div class="home-mod-row">
+        <div class="home-mod-head">
+          <span style="display:flex; align-items:center; gap:6px;"><span class="tab-dot" style="background:${mod.color}"></span><span>${mod.name}</span></span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="muted">${mod.id === "sleep" ? (day.sleep?.hours ? day.sleep.hours + "h" : "") : fmtMins(totals[mod.id])}</span>
+            <button class="sm ghost" onclick="switchTab('${mod.id}')">进入 →</button>
+          </div>
+        </div>
+        ${body}
+      </div>
+    `;
+  }).join("");
+  return `<div class="card"><div class="card-header"><div class="card-title">今日各板块汇总</div><span class="card-meta">点击「进入」打开专属页</span></div>${rows}</div>`;
+}
+
+function renderTodosAndPlansCard(day) {
+  const yestStr = addDays(currentDate, -1);
+  const yestTodos = (state.days[yestStr]?.todos || []).filter(t => !t.done);
+  const carryoverBanner = yestTodos.length > 0 ? `<div class="banner"><span>昨日 (${yestStr}) 有 <strong>${yestTodos.length}</strong> 条未完成</span><button class="sm" onclick="carryOverFromYesterday()">一键顺延</button></div>` : "";
+  const todosHtml = day.todos.length
+    ? day.todos.map((t, idx) => {
+        const plan = t.planId ? state.plans.find(p => p.id === t.planId) : null;
+        return `
+          <div class="todo-item" draggable="true" ondragstart="onDragStart(event,'todo',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'todo',${idx})">
+            ${sortMode ? `<span class="drag-handle">⋮⋮</span>` : ""}
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo('${t.id}')" />
+            <div class="todo-text ${t.done ? "done" : ""}">${plan ? `<span class="tag-chip">${escHtml(plan.name)}</span>` : ""}${escHtml(t.text)}</div>
+            <div class="row-actions">
+              ${sortMode ? `<button class="xs ghost" onclick="moveTodo(${idx},-1)">↑</button><button class="xs ghost" onclick="moveTodo(${idx},1)">↓</button>` : ""}
+              <button class="xs ghost" onclick="deleteTodo('${t.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="muted">暂无待办事项</div>`;
+  const planOpts = state.plans.map(p => `<option value="${p.id}">${escHtml(p.name)}</option>`).join("");
+  const plansSnap = state.plans.slice(0, 3).map(p => {
+    const done = p.steps.filter(s => s.done).length, total = p.steps.length, pct = total ? Math.round(done / total * 100) : 0;
+    return `<div style="margin-top:8px;"><div style="display:flex; justify-content:space-between; font-size:12.5px;"><span>${escHtml(p.name)}</span><span class="muted">${done}/${total} (${pct}%)</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div></div>`;
+  }).join("");
+  return `
+    <div class="card">
+      <div class="card-header"><div class="card-title">今日待办与规划快照</div><button class="sm ghost" onclick="switchTab('plans')">长期规划 →</button></div>
+      ${carryoverBanner}<div>${todosHtml}</div>
+      <div class="inline-form">
+        <input type="text" id="new-todo-text" placeholder="添加今日待办..." onkeydown="if(event.key==='Enter') addTodayTodo()" />
+        <select id="new-todo-plan" style="max-width:140px;"><option value="">不关联规划</option>${planOpts}</select>
+        <button class="sm primary" onclick="addTodayTodo()">添加</button>
+      </div>
+      ${state.plans.length ? `<div class="divider"></div>${plansSnap}` : ""}
+    </div>
+  `;
+}
+function moveTodo(idx, delta) { if (moveArrayItem(ensureDay(currentDate).todos, idx, idx + delta)) { saveState(true); renderCurrentPage(); } }
+function addTodayTodo() {
+  const input = document.getElementById("new-todo-text"), text = input.value.trim(); if (!text) return;
+  ensureDay(currentDate).todos.push({ id: uid("td"), text, planId: document.getElementById("new-todo-plan").value, stepId: "", done: false, updatedAt: Date.now() });
+  saveState(true); renderCurrentPage();
+}
+function toggleTodo(id) {
+  const td = ensureDay(currentDate).todos.find(x => x.id === id); if (!td) return;
+  td.done = !td.done; td.updatedAt = Date.now();
+  if (td.planId && td.stepId) {
+    const plan = state.plans.find(p => p.id === td.planId), st = plan?.steps.find(s => s.id === td.stepId);
+    if (st) { st.done = td.done; plan.updatedAt = Date.now(); }
+  }
+  saveState(true); renderCurrentPage();
+}
+function deleteTodo(id) { addTombstone(id); const d = ensureDay(currentDate); d.todos = d.todos.filter(x => x.id !== id); saveState(true); renderCurrentPage(); }
+function carryOverFromYesterday() {
+  const yestTodos = (state.days[addDays(currentDate, -1)]?.todos || []).filter(t => !t.done); if (!yestTodos.length) return;
+  const today = ensureDay(currentDate), seen = new Set(today.todos.map(t => t.text)); let added = 0;
+  yestTodos.forEach(t => { if (!seen.has(t.text)) { today.todos.push({ id: uid("td"), text: t.text, planId: t.planId || "", stepId: t.stepId || "", done: false, updatedAt: Date.now() }); added++; } });
+  saveState(true); showToast(`已顺延 ${added} 条待办`); renderCurrentPage();
+}
+
+function renderDiaryCard(day) {
+  const d = day.diary, blurred = state.settings.diaryBlurred, moods = ["平静", "充实", "顺畅", "疲惫", "焦虑", "开心", "通透"];
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">自我日记 <span class="card-meta" style="font-weight:400;" id="diary-char-count">${(d.text || "").length} 字</span></div>
+        <div style="display:flex; gap:6px;">
+          <button class="sm" onclick="toggleDiaryBlur()">${blurred ? "👁 显示" : "🙈 遮罩"}</button>
+          <button class="sm" onclick="openExportModal('diary')">单独导出</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; align-items:center;">
+        <span class="muted">心境：</span>
+        ${moods.map(m => `<button class="sm ${d.mood === m ? "active-pill" : ""}" onclick="setDiaryMood('${m}')">${m}</button>`).join("")}
+      </div>
+      <textarea class="diary-textarea ${blurred ? "diary-blur" : ""}" id="diary-textarea"
+        placeholder="写给自己的话：科研或生活里的真实感受、卡点、小确幸……（自动保存与云同步）"
+        oninput="onDiaryInput(this.value)">${escHtml(d.text || "")}</textarea>
+      <div class="muted" style="margin-top:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+        <span>${d.updatedAt ? `上次编辑：${d.updatedAt}` : "自动保存"}</span>
+        <span>支持单独导出为连续 Markdown 日记本</span>
+      </div>
+    </div>
+  `;
+}
+function toggleDiaryBlur() { state.settings.diaryBlurred = !state.settings.diaryBlurred; saveState(false); renderCurrentPage(); }
+function setDiaryMood(mood) { const d = ensureDay(currentDate); d.diary.mood = d.diary.mood === mood ? "" : mood; d.diary.updatedTs = Date.now(); saveState(true); renderCurrentPage(); }
+let diarySaveTimer = null;
+function onDiaryInput(val) {
+  const d = ensureDay(currentDate); d.diary.text = val; d.diary.updatedTs = Date.now();
+  const now = new Date(); d.diary.updatedAt = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const cnt = document.getElementById("diary-char-count"); if (cnt) cnt.textContent = `${val.length} 字`;
+  clearTimeout(diarySaveTimer); diarySaveTimer = setTimeout(() => saveState(true), 450);
+}
+
+function renderHeatmapCard() {
+  const todayStr = getLocalDateStr(), hmCells = [];
+  for (let i = 34; i >= 0; i--) {
+    const dStr = addDays(todayStr, -i), d = state.days[dStr]; let mins = 0;
+    if (d) { const t = getDayModuleTotals(d); mins = t.literature + t.coding + t.writing + t.reading + t.exercise; }
+    const lvl = mins > 0 && mins < 60 ? "lvl-1" : mins >= 60 && mins < 180 ? "lvl-2" : mins >= 180 && mins < 360 ? "lvl-3" : mins >= 360 ? "lvl-4" : "";
+    hmCells.push(`<div class="hm-cell ${lvl} ${dStr === todayStr ? "today-ring" : ""}" onclick="setDate('${dStr}')" title="${dStr}: ${fmtMins(mins)}">${dStr.slice(8)}</div>`);
+  }
+  return `<div class="card"><div class="card-header"><div class="card-title">近 35 天有效投入热力图</div><span class="card-meta">点击日期跳转</span></div><div class="heatmap-grid">${hmCells.join("")}</div></div>`;
+}
+
+/* ==========================================================================
+   9. DEDICATED PAGES: 看文献 / 复现代码 / 写论文
+   ========================================================================== */
+function renderHistorySessionsSummary(cat, titleLabel) {
+  const range = state.settings.historyRange || 14;
+  const allDates = Object.keys(state.days).sort().reverse(), cutoff = addDays(currentDate, -(range - 1));
+  const filteredDates = allDates.filter(d => range >= 365 ? true : (d >= cutoff && d <= currentDate));
+  let totalMins = 0, totalWords = 0, dayCount = 0;
+
+  const blocks = filteredDates.map(dStr => {
+    const list = (state.days[dStr]?.sessions || []).filter(s => s.category === cat); if (!list.length) return "";
+    dayCount++; const daySum = list.reduce((a, b) => a + b.mins, 0);
+    totalMins += daySum; totalWords += list.reduce((a, b) => a + (b.wordCount || 0), 0);
+    return `
+      <div class="history-day-card">
+        <div class="history-day-head"><span style="cursor:pointer;" onclick="setDate('${dStr}')">${dStr} ${getWeekdayCN(dStr)}</span><span>${fmtMins(daySum)}</span></div>
+        ${list.map(s => `
+          <div class="muted" style="display:flex; justify-content:space-between; gap:6px; padding:2px 0;">
+            <span><strong>${fmtMins(s.mins)}</strong>${s.subType ? ` <span class="tag-chip">${escHtml(s.subType)}</span>` : ""}${s.titleOrTarget ? ` <strong>${escHtml(s.titleOrTarget)}</strong>` : ""}${s.wordCount ? ` <span class="tag-chip">+${s.wordCount}字</span>` : ""}${s.linkLabel ? ` <span class="tag-chip">${escHtml(s.linkLabel)}</span>` : ""} ${escHtml(s.note || "")}</span>
+            <button class="xs ghost" onclick="deleteSession('${dStr}','${s.id}')">✕</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }).filter(Boolean).join("");
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">${titleLabel} · 日常记录汇总</div>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <select onchange="setHistoryRange(this.value)" style="padding:3px 6px; font-size:12px;">
+            <option value="7" ${range === 7 ? "selected" : ""}>近 7 天</option>
+            <option value="14" ${range === 14 ? "selected" : ""}>近 14 天</option>
+            <option value="30" ${range === 30 ? "selected" : ""}>近 30 天</option>
+            <option value="365" ${range >= 365 ? "selected" : ""}>全部记录</option>
+          </select>
+          <button class="sm" onclick="openExportSingleModule('${cat}')">导出</button>
+        </div>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">
+        累计：<strong>${fmtMins(totalMins)}</strong>（活跃 ${dayCount} 天）
+        ${cat === "writing" && totalWords > 0 ? ` ｜ 累计产出 <strong>${totalWords}</strong> 字` : ""}
+      </div>
+      <div style="max-height:500px; overflow-y:auto;">${blocks || `<div class="muted">该区间暂无${titleLabel}记录</div>`}</div>
+    </div>
+  `;
+}
+
+function setHistoryRange(val) { state.settings.historyRange = Number(val) || 14; saveState(false); renderCurrentPage(); }
+function openExportSingleModule(modId) {
+  openExportModal("custom");
+  getExportPartsList().forEach(p => selectedExportParts[p.id] = (p.id === modId));
+  document.getElementById("exp-range").value = "all"; onExpRangeChange(); renderExportPartsGrid(); refreshExportPreview();
+}
+
+function renderLiteraturePage() {
+  const day = ensureDay(currentDate), todayList = (day.sessions || []).filter(s => s.category === "literature");
+  const todayMins = todayList.reduce((a, b) => a + b.mins, 0);
+  const planOpts = state.plans.map(p => `<option value="${p.id}">${escHtml(p.name)}</option>`).join("");
+  const papersHtml = state.papers.length ? state.papers.map((p, idx) => `
+    <div class="session-row" draggable="true" ondragstart="onDragStart(event,'paper',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'paper',${idx})">
+      <div class="session-info">
+        ${sortMode ? `<span class="drag-handle">⋮⋮</span>` : ""}
+        <span class="tag-chip">${p.status === "reading" ? "精读中" : p.status === "done" ? "已读完" : "待读"}</span>
+        <strong>${escHtml(p.title)}</strong>${p.venue ? `<span class="muted">(${escHtml(p.venue)})</span>` : ""}
+      </div>
+      <div class="row-actions">
+        ${sortMode ? `<button class="xs ghost" onclick="moveItemInList('papers',${idx},-1)">↑</button><button class="xs ghost" onclick="moveItemInList('papers',${idx},1)">↓</button>` : ""}
+        <button class="xs" onclick="cyclePaperStatus('${p.id}')">切状态</button>
+        <button class="xs ghost" onclick="deletePaper('${p.id}')">✕</button>
+      </div>
+    </div>
+  `).join("") : `<div class="muted">暂无文献队列，可在下方添加论文题目</div>`;
+
+  return `
+    <div class="page-split">
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="tab-dot" style="background:#4a6fa5"></span>看文献 (${currentDate})</div>
+            <div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">今日 ${fmtMins(todayMins)}</span><button class="sm primary" onclick="startQuickTimerFor('literature')">▶ 计时</button></div>
+          </div>
+          <div class="form-2col">
+            <input type="text" id="lit-title" placeholder="文献名称 / 简称" />
+            <select id="lit-subtype"><option value="精读">精读推导</option><option value="泛读/扫摘要">泛读 / 扫摘要</option><option value="整理笔记">整理笔记</option><option value="查漏复核">查漏 / 复核</option></select>
+          </div>
+          <div class="form-2col">
+            <input type="text" id="lit-note" placeholder="核心 Idea / 收获" />
+            <select id="lit-link"><option value="">关联长期规划</option>${planOpts}</select>
+          </div>
+          <div class="quick-btns">
+            <button class="sm" onclick="logDetailedSession('literature','lit',15)">+15m</button>
+            <button class="sm" onclick="logDetailedSession('literature','lit',30)">+30m</button>
+            <button class="sm" onclick="logDetailedSession('literature','lit',60)">+1h</button>
+            <button class="sm" onclick="logDetailedSession('literature','lit',90)">+1.5h</button>
+            <input type="number" id="lit-custom-m" placeholder="分钟" min="1" style="width:72px; padding:4px 6px;" />
+            <button class="sm primary" onclick="logDetailedCustom('literature','lit')">记入</button>
+          </div>
+          ${todayList.length ? `<div class="divider"></div><div class="session-list">${todayList.map(s => `<div class="session-row"><div class="session-info"><strong>${fmtMins(s.mins)}</strong><span class="tag-chip">${escHtml(s.subType || "阅读")}</span><strong>${escHtml(s.titleOrTarget)}</strong><span>${escHtml(s.note)}</span></div><button class="xs ghost" onclick="deleteSession('${currentDate}','${s.id}')">✕</button></div>`).join("")}</div>` : ""}
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">个人文献阅读队列</div><span class="card-meta">共 ${state.papers.length} 篇</span></div>
+          <div class="session-list" style="margin-top:0; margin-bottom:10px;">${papersHtml}</div>
+          <div class="inline-form"><input type="text" id="new-paper-title" placeholder="添加论文标题..." /><input type="text" id="new-paper-venue" placeholder="会议/年份" style="width:130px;" /><button class="sm primary" onclick="addPaper()">+ 加入</button></div>
+        </div>
+      </div>
+      <div class="col-stack">${renderHistorySessionsSummary("literature", "看文献")}</div>
+    </div>
+  `;
+}
+
+function logDetailedSession(cat, prefix, mins) {
+  addSession(currentDate, cat, mins, document.getElementById(`${prefix}-note`)?.value || "", document.getElementById(`${prefix}-link`)?.value || "", {
+    subType: document.getElementById(`${prefix}-subtype`)?.value || "",
+    titleOrTarget: document.getElementById(`${prefix}-title`)?.value || "",
+    wordCount: Number(document.getElementById(`${prefix}-words`)?.value) || 0
+  });
+  showToast(`已记录 ${getModName(cat)} ${fmtMins(mins)}`); renderCurrentPage();
+}
+function logDetailedCustom(cat, prefix) { const m = Number(document.getElementById(`${prefix}-custom-m`)?.value); if (!m || m <= 0) { showToast("请输入有效分钟数"); return; } logDetailedSession(cat, prefix, m); }
+function moveItemInList(listKey, idx, delta) { if (moveArrayItem(state[listKey], idx, idx + delta)) { saveState(true); renderCurrentPage(); } }
+function addPaper() { const t = document.getElementById("new-paper-title").value.trim(); if (!t) return; state.papers.unshift({ id: uid("pap"), title: t, venue: document.getElementById("new-paper-venue").value.trim(), status: "reading", planId: "", note: "", updatedAt: Date.now() }); saveState(true); renderCurrentPage(); }
+function cyclePaperStatus(id) { const p = state.papers.find(x => x.id === id); if (!p) return; const o = ["todo", "reading", "done"]; p.status = o[(o.indexOf(p.status) + 1) % o.length]; p.updatedAt = Date.now(); saveState(true); renderCurrentPage(); }
+function deletePaper(id) { addTombstone(id); state.papers = state.papers.filter(x => x.id !== id); saveState(true); renderCurrentPage(); }
+
+function renderCodingPage() {
+  const day = ensureDay(currentDate), todayList = (day.sessions || []).filter(s => s.category === "coding");
+  const todayMins = todayList.reduce((a, b) => a + b.mins, 0);
+  const planOpts = state.plans.map(p => `<option value="${p.id}">${escHtml(p.name)}</option>`).join("");
+  const tasksHtml = state.codeTasks.length ? state.codeTasks.map((c, idx) => `
+    <div class="session-row" draggable="true" ondragstart="onDragStart(event,'codeTask',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'codeTask',${idx})">
+      <div class="session-info">
+        ${sortMode ? `<span class="drag-handle">⋮⋮</span>` : ""}
+        <span class="tag-chip">${c.status === "doing" ? "进行中" : c.status === "done" ? "已跑通" : "待处理"}</span>
+        <strong>${escHtml(c.title)}</strong>${c.stage ? `<span class="muted">· ${escHtml(c.stage)}</span>` : ""}
+      </div>
+      <div class="row-actions">
+        ${sortMode ? `<button class="xs ghost" onclick="moveItemInList('codeTasks',${idx},-1)">↑</button><button class="xs ghost" onclick="moveItemInList('codeTasks',${idx},1)">↓</button>` : ""}
+        <button class="xs" onclick="cycleCodeTask('${c.id}')">切状态</button>
+        <button class="xs ghost" onclick="deleteCodeTask('${c.id}')">✕</button>
+      </div>
+    </div>
+  `).join("") : `<div class="muted">暂无实验/Debug 任务</div>`;
+
+  return `
+    <div class="page-split">
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="tab-dot" style="background:#5c7a67"></span>复现代码 (${currentDate})</div>
+            <div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">今日 ${fmtMins(todayMins)}</span><button class="sm primary" onclick="startQuickTimerFor('coding')">▶ 计时</button></div>
+          </div>
+          <div class="form-2col">
+            <input type="text" id="code-title" placeholder="仓库 / 实验名称" />
+            <select id="code-subtype"><option value="跑通Baseline">跑通 Baseline</option><option value="写模型/改模块">写模型 / 改模块</option><option value="Debug修Bug">Debug 修 Bug</option><option value="跑实验/调参">跑实验 / 调参</option><option value="环境配置/数据处理">环境配置 / 数据处理</option></select>
+          </div>
+          <div class="form-2col">
+            <input type="text" id="code-note" placeholder="实验指标 / Bug 卡点" />
+            <select id="code-link"><option value="">关联长期规划</option>${planOpts}</select>
+          </div>
+          <div class="quick-btns">
+            <button class="sm" onclick="logDetailedSession('coding','code',30)">+30m</button>
+            <button class="sm" onclick="logDetailedSession('coding','code',60)">+1h</button>
+            <button class="sm" onclick="logDetailedSession('coding','code',120)">+2h</button>
+            <input type="number" id="code-custom-m" placeholder="分钟" min="1" style="width:72px; padding:4px 6px;" />
+            <button class="sm primary" onclick="logDetailedCustom('coding','code')">记入</button>
+          </div>
+          ${todayList.length ? `<div class="divider"></div><div class="session-list">${todayList.map(s => `<div class="session-row"><div class="session-info"><strong>${fmtMins(s.mins)}</strong><span class="tag-chip">${escHtml(s.subType || "编程")}</span><strong>${escHtml(s.titleOrTarget)}</strong><span>${escHtml(s.note)}</span></div><button class="xs ghost" onclick="deleteSession('${currentDate}','${s.id}')">✕</button></div>`).join("")}</div>` : ""}
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">代码实验与 Debug 清单</div><span class="card-meta">共 ${state.codeTasks.length} 项</span></div>
+          <div class="session-list" style="margin-top:0; margin-bottom:10px;">${tasksHtml}</div>
+          <div class="inline-form"><input type="text" id="new-code-title" placeholder="添加实验模块或待解 Bug..." /><input type="text" id="new-code-stage" placeholder="目标指标" style="width:130px;" /><button class="sm primary" onclick="addCodeTask()">+ 添加</button></div>
+        </div>
+      </div>
+      <div class="col-stack">${renderHistorySessionsSummary("coding", "复现代码")}</div>
+    </div>
+  `;
+}
+function addCodeTask() { const t = document.getElementById("new-code-title").value.trim(); if (!t) return; state.codeTasks.unshift({ id: uid("cd"), title: t, stage: document.getElementById("new-code-stage").value.trim(), status: "doing", planId: "", note: "", updatedAt: Date.now() }); saveState(true); renderCurrentPage(); }
+function cycleCodeTask(id) { const c = state.codeTasks.find(x => x.id === id); if (!c) return; const o = ["todo", "doing", "done"]; c.status = o[(o.indexOf(c.status) + 1) % o.length]; c.updatedAt = Date.now(); saveState(true); renderCurrentPage(); }
+function deleteCodeTask(id) { addTombstone(id); state.codeTasks = state.codeTasks.filter(x => x.id !== id); saveState(true); renderCurrentPage(); }
+
+function renderWritingPage() {
+  const day = ensureDay(currentDate), todayList = (day.sessions || []).filter(s => s.category === "writing");
+  const todayMins = todayList.reduce((a, b) => a + b.mins, 0);
+  const planOpts = state.plans.map(p => `<option value="${p.id}">${escHtml(p.name)}</option>`).join("");
+  const secsHtml = state.writingSections.map((w, idx) => `
+    <div class="session-row" draggable="true" ondragstart="onDragStart(event,'writingSec',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'writingSec',${idx})">
+      <div class="session-info">
+        ${sortMode ? `<span class="drag-handle">⋮⋮</span>` : ""}
+        <span class="tag-chip">${w.status === "writing" ? "撰写中" : w.status === "done" ? "已完成" : "待写"}</span>
+        <strong>${escHtml(w.title)}</strong><span class="muted">(${w.words || 0}/${w.targetWords || 2000}字)</span>
+      </div>
+      <div class="row-actions">
+        ${sortMode ? `<button class="xs ghost" onclick="moveItemInList('writingSections',${idx},-1)">↑</button><button class="xs ghost" onclick="moveItemInList('writingSections',${idx},1)">↓</button>` : ""}
+        <button class="xs" onclick="bumpSectionWords('${w.id}', 300)">+300字</button>
+        <button class="xs" onclick="cycleWritingSec('${w.id}')">切状态</button>
+        <button class="xs ghost" onclick="deleteWritingSec('${w.id}')">✕</button>
+      </div>
+    </div>
+  `).join("");
+
+  return `
+    <div class="page-split">
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="tab-dot" style="background:#7a5c8a"></span>写论文 (${currentDate})</div>
+            <div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">今日 ${fmtMins(todayMins)}</span><button class="sm primary" onclick="startQuickTimerFor('writing')">▶ 计时</button></div>
+          </div>
+          <div class="form-2col">
+            <input type="text" id="wr-title" placeholder="论文名称 / 具体小节" />
+            <select id="wr-subtype"><option value="正文撰写">正文撰写</option><option value="Abstract/Intro">Abstract / Intro</option><option value="Method推导">Method 推导</option><option value="画图/制表">画图 / 制表</option><option value="改稿润色">改稿润色</option><option value="回复审稿">回复审稿意见</option></select>
+          </div>
+          <div class="form-3col">
+            <input type="text" id="wr-note" placeholder="修改重点 / 下步计划" />
+            <input type="number" id="wr-words" placeholder="产出字数" min="0" />
+            <select id="wr-link"><option value="">关联长期规划</option>${planOpts}</select>
+          </div>
+          <div class="quick-btns">
+            <button class="sm" onclick="logDetailedSession('writing','wr',30)">+30m</button>
+            <button class="sm" onclick="logDetailedSession('writing','wr',60)">+1h</button>
+            <button class="sm" onclick="logDetailedSession('writing','wr',90)">+1.5h</button>
+            <input type="number" id="wr-custom-m" placeholder="分钟" min="1" style="width:72px; padding:4px 6px;" />
+            <button class="sm primary" onclick="logDetailedCustom('writing','wr')">记入</button>
+          </div>
+          ${todayList.length ? `<div class="divider"></div><div class="session-list">${todayList.map(s => `<div class="session-row"><div class="session-info"><strong>${fmtMins(s.mins)}</strong><span class="tag-chip">${escHtml(s.subType || "写作")}</span>${s.wordCount ? `<span class="tag-chip">+${s.wordCount}字</span>` : ""}<strong>${escHtml(s.titleOrTarget)}</strong><span>${escHtml(s.note)}</span></div><button class="xs ghost" onclick="deleteSession('${currentDate}','${s.id}')">✕</button></div>`).join("")}</div>` : ""}
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">论文章节进度追踪</div></div>
+          <div class="session-list" style="margin-top:0; margin-bottom:10px;">${secsHtml}</div>
+          <div class="inline-form"><input type="text" id="new-wr-sec" placeholder="添加新章节 / 事项" /><input type="number" id="new-wr-target" placeholder="目标字数" value="1500" style="width:95px;" /><button class="sm primary" onclick="addWritingSec()">+ 添加</button></div>
+        </div>
+      </div>
+      <div class="col-stack">${renderHistorySessionsSummary("writing", "写论文")}</div>
+    </div>
+  `;
+}
+function addWritingSec() { const t = document.getElementById("new-wr-sec").value.trim(); if (!t) return; state.writingSections.push({ id: uid("ws"), title: t, status: "writing", words: 0, targetWords: Number(document.getElementById("new-wr-target").value) || 1500, planId: "", note: "", updatedAt: Date.now() }); saveState(true); renderCurrentPage(); }
+function bumpSectionWords(id, delta) { const w = state.writingSections.find(x => x.id === id); if (!w) return; w.words = (w.words || 0) + delta; w.updatedAt = Date.now(); saveState(true); renderCurrentPage(); }
+function cycleWritingSec(id) { const w = state.writingSections.find(x => x.id === id); if (!w) return; const o = ["todo", "writing", "done"]; w.status = o[(o.indexOf(w.status) + 1) % o.length]; w.updatedAt = Date.now(); saveState(true); renderCurrentPage(); }
+function deleteWritingSec(id) { addTombstone(id); state.writingSections = state.writingSections.filter(x => x.id !== id); saveState(true); renderCurrentPage(); }
+
+/* ==========================================================================
+   10. UNIFIED SEQUENTIAL PROGRESS: 追剧 & 读书
+   ========================================================================== */
+function renderMediaPage(modId) {
+  const isBook = modId === "reading", items = isBook ? state.books : state.shows, stages = isBook ? BOOK_STAGES : SHOW_STAGES;
+  const moods = isBook ? READING_MOODS : WATCHING_MOODS, ui = mediaUiState[modId], pad = isBook ? 3 : 2;
+  const day = ensureDay(currentDate), sessions = (day.sessions || []).filter(s => s.category === modId), todayMins = sessions.reduce((a, b) => a + b.mins, 0);
+  const doneCount = items.filter(x => x.status === "done").length, overallPct = items.length ? Math.round(doneCount / items.length * 100) : 0;
+
+  const stageStatsHtml = stages.map((stName, idx) => {
+    const stItems = items.filter(x => x.stageIdx === idx), stDone = stItems.filter(x => x.status === "done").length, isSel = String(ui.stage) === String(idx);
+    return `
+      <button class="stage-pill ${isSel ? "active" : ""}" onclick="setMediaStageFilter('${modId}', '${isSel ? "all" : idx}')">
+        <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; font-weight:600;"><span>${escHtml(stName.split("｜")[0])}</span><span class="muted">${stDone}/${stItems.length}</span></div>
+        <div class="progress-bar-wrap" style="width:100%; margin:2px 0 0;"><div class="progress-bar-fill" style="width:${stItems.length ? Math.round(stDone / stItems.length * 100) : 0}%"></div></div>
+      </button>
+    `;
+  }).join("");
+
+  const activeItems = items.filter(x => x.status === "active"), firstActiveIdx = items.findIndex(x => x.status === "active");
+  const nextRelays = items.map((x, idx) => ({ item: x, idx })).filter(({ item, idx }) => item.status === "todo" && (firstActiveIdx === -1 || idx > firstActiveIdx)).slice(0, 3);
+
+  const activeHtml = activeItems.length
+    ? activeItems.map(item => {
+        const seq = String(items.indexOf(item) + 1).padStart(pad, "0");
+        return `
+          <div class="active-media-card">
+            <div class="media-title-row">
+              <span><span class="seq-num">#${seq}</span>${escHtml(item.title)}</span>
+              <div style="display:flex; gap:4px;"><button class="sm" onclick="startQuickTimerFor('${modId}', '${item.id}')">▶ 计时</button><button class="sm" onclick="openMediaModal('${modId}', '${item.id}')">详情</button></div>
+            </div>
+            <div class="muted" style="margin-top:3px;">${escHtml(item.cat)} · ${escHtml(item.meta)}</div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+              <input type="text" value="${escHtml(item.progress || "")}" placeholder="${isBook ? "进度（第4章 / P120）" : "进度（S01E08）"}"
+                onchange="updateMediaInline('${modId}','${item.id}','progress',this.value)" style="flex:1; min-width:130px; padding:4px 7px;" />
+              <input type="number" min="0" max="100" value="${item.pct || 0}"
+                onchange="updateMediaInline('${modId}','${item.id}','pct',Number(this.value))" style="width:68px; padding:4px 6px;" />
+              <span class="muted">%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${item.pct || 0}%"></div></div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+              <button class="sm" onclick="quickLogMedia('${modId}', '${item.id}', 30)">+30m</button>
+              <button class="sm" onclick="quickLogMedia('${modId}', '${item.id}', 60)">+1h</button>
+              <button class="sm" onclick="bumpMediaPct('${modId}', '${item.id}', 10)">+10%</button>
+              <button class="sm primary" onclick="completeAndAdvanceMedia('${modId}', '${item.id}')">✓ 已${isBook ? "读完" : "看完"}，递进下一${isBook ? "本" : "部"}</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="muted" style="padding:8px 0;">当前没有正在推进的条目，可从下方顺位接力或总进度表开启。</div>`;
+
+  const relayHtml = nextRelays.length ? nextRelays.map(({ item, idx }) => `
+    <div class="session-row" style="padding:6px 8px;">
+      <div class="session-info"><span class="seq-num">#${String(idx + 1).padStart(pad, "0")}</span><strong>${escHtml(item.title)}</strong><span class="muted">${escHtml(item.note || item.meta)}</span></div>
+      <div class="row-actions"><button class="sm" onclick="setMediaStatus('${modId}','${item.id}','active')">设为当前</button></div>
+    </div>
+  `).join("") : `<div class="muted">当前顺位之后暂无未开始条目</div>`;
+
+  const filtered = items.map((it, idx) => ({ it, idx })).filter(({ it }) => {
+    if (ui.stage !== "all" && String(it.stageIdx) !== String(ui.stage)) return false;
+    if (ui.status !== "all" && it.status !== ui.status) return false;
+    if (ui.search.trim()) {
+      const q = ui.search.trim().toLowerCase();
+      return (it.title + it.meta + it.note + it.cat).toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  const leftCol = `
+    <div class="col-stack">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">当前推进焦点 · ${isBook ? "读书" : "追剧"}</div>
+          <div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">今日 ${fmtMins(todayMins)}</span><button class="sm" onclick="toggleMediaSide('${modId}')">${ui.showSide ? "收起总表" : "展开总表"}</button></div>
+        </div>
+        ${activeHtml}
+        <div class="divider"></div>
+        <div class="field-label">紧随其后的顺位接力</div>
+        <div class="session-list" style="margin-top:4px;">${relayHtml}</div>
+        ${sessions.length ? `<div class="divider"></div><div class="muted">今日记录明细</div><div class="session-list">${sessions.map(s => `<div class="session-row"><div class="session-info"><strong>${fmtMins(s.mins)}</strong>${s.linkLabel ? `<span class="tag-chip">${escHtml(s.linkLabel)}</span>` : ""}<span>${escHtml(s.note)}</span></div><button class="xs ghost" onclick="deleteSession('${currentDate}','${s.id}')">✕</button></div>`).join("")}</div>` : ""}
+      </div>
+      ${renderHistorySessionsSummary(modId, isBook ? "读书" : "追剧")}
+    </div>
+  `;
+
+  const rightCol = `
+    <div class="col-stack">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">统一递进总进度表（共 ${items.length} ${isBook ? "本" : "部"}）</div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="sm ghost" onclick="toggleMoodBox('${modId}')">${ui.showMoods ? "收起速选" : "💡 换胃口"}</button>
+            <button class="sm ghost" onclick="resetMediaOrder('${modId}')">恢复原序</button>
+            <button class="sm" onclick="openNewMediaModal('${modId}')">+ 新增</button>
+          </div>
+        </div>
+        ${ui.showMoods ? `<div class="mood-box" style="margin-bottom:10px;">${moods.map(m => `<div><strong>${escHtml(m.label)}：</strong>${escHtml(m.items)}</div>`).join("")}</div>` : ""}
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="text" placeholder="搜索名称 / 作者 / 说明..." value="${escHtml(ui.search)}" oninput="updateMediaSearch('${modId}', this.value)" style="flex:1; min-width:130px;" />
+          <select onchange="setMediaStageFilter('${modId}', this.value)" style="max-width:190px;">
+            <option value="all">全部六阶段 (${items.length})</option>
+            ${stages.map((s, i) => `<option value="${i}" ${String(ui.stage) === String(i) ? "selected" : ""}>${escHtml(s)}</option>`).join("")}
+          </select>
+          <select onchange="updateMediaStatusFilter('${modId}', this.value)">
+            <option value="all" ${ui.status === "all" ? "selected" : ""}>全部状态</option>
+            <option value="active" ${ui.status === "active" ? "selected" : ""}>正在推进</option>
+            <option value="todo" ${ui.status === "todo" ? "selected" : ""}>待推进</option>
+            <option value="done" ${ui.status === "done" ? "selected" : ""}>已完成 (${doneCount})</option>
+          </select>
+        </div>
+        <div class="pipeline-box">
+          ${filtered.map(({ it, idx }) => {
+            const seq = String(idx + 1).padStart(pad, "0"), isAct = it.status === "active", isDone = it.status === "done";
+            return `
+              <div class="pipeline-item ${isAct ? "is-active" : ""} ${isDone ? "is-done" : ""}"
+                draggable="true" ondragstart="onDragStart(event,'${modId}',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'${modId}',${idx})">
+                <div class="pipeline-top">
+                  <div style="font-size:13px; flex:1; min-width:180px;">
+                    ${sortMode ? `<span class="drag-handle">⋮⋮</span>` : ""}
+                    <span class="seq-num">${seq}.</span><strong>${escHtml(it.title)}</strong>
+                    ${it.meta.includes("✨新增") ? `<span class="badge-new">✨新增</span>` : ""}
+                    ${isDone ? `<span class="badge-done">已完成</span>` : ""}
+                    ${isAct ? `<span class="tag-chip">正在推进</span>` : ""}
+                    <span class="muted" style="margin-left:4px;">${escHtml(stages[it.stageIdx]?.split("｜")[0] || it.cat)}</span>
+                    <div class="muted" style="margin-top:2px;">
+                      ${escHtml(it.meta)}${it.note ? " · " + escHtml(it.note) : ""}
+                      ${it.progress || it.pct ? ` ｜ <strong>进度：${escHtml(it.progress || "")} (${it.pct || 0}%)</strong>` : ""}
+                    </div>
+                  </div>
+                  <div class="row-actions">
+                    ${sortMode ? `<button class="xs ghost" onclick="moveMediaItem('${modId}',${idx},-1)">↑</button><button class="xs ghost" onclick="moveMediaItem('${modId}',${idx},1)">↓</button>` : ""}
+                    ${!isAct && !isDone ? `<button class="xs" onclick="setMediaStatus('${modId}','${it.id}','active')">推进</button>` : ""}
+                    <button class="xs ${isDone ? "ghost" : ""}" onclick="setMediaStatus('${modId}','${it.id}','${isDone ? "todo" : "done"}')">${isDone ? "重开" : "✓"}</button>
+                    <button class="xs ghost" onclick="openMediaModal('${modId}','${it.id}')">详情</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+          ${filtered.length === 0 ? `<div class="muted" style="padding:10px 0;">没有匹配的条目</div>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+
+  return `
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header" style="margin-bottom:6px;">
+        <div class="card-title"><span class="tab-dot" style="background:${isBook ? "#3b8286" : "#c27d38"}"></span>${isBook ? "读书总进度" : "追剧总进度"}：${doneCount} / ${items.length}（${overallPct}%）</div>
+        <span class="card-meta">点击阶段筛选 · 顶栏「排序」可调顺位</span>
+      </div>
+      <div class="progress-bar-wrap" style="height:8px;"><div class="progress-bar-fill" style="width:${overallPct}%"></div></div>
+      <div class="stage-pills-grid">${stageStatsHtml}</div>
+    </div>
+    ${ui.showSide ? `<div class="page-split">${leftCol}${rightCol}</div>` : `<div class="grid-1">${leftCol}</div>`}
+  `;
+}
+
+function toggleMediaSide(modId) { mediaUiState[modId].showSide = !mediaUiState[modId].showSide; renderCurrentPage(); }
+function toggleMoodBox(modId) { mediaUiState[modId].showMoods = !mediaUiState[modId].showMoods; renderCurrentPage(); }
+function setMediaStageFilter(modId, val) { mediaUiState[modId].stage = val; renderCurrentPage(); }
+function updateMediaStatusFilter(modId, val) { mediaUiState[modId].status = val; renderCurrentPage(); }
+function updateMediaSearch(modId, val) {
+  mediaUiState[modId].search = val; renderCurrentPage();
+  const inp = document.querySelector(`input[oninput="updateMediaSearch('${modId}', this.value)"]`);
+  if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+}
+function moveMediaItem(modId, idx, delta) {
+  const list = modId === "reading" ? state.books : state.shows;
+  if (moveArrayItem(list, idx, idx + delta)) {
+    if (modId === "reading") state.booksOrderUpdatedAt = Date.now(); else state.showsOrderUpdatedAt = Date.now();
+    saveState(true); renderCurrentPage();
+  }
+}
+function resetMediaOrder(modId) {
+  if (!confirm("确定按初始编号顺序恢复排序吗？进度和自定义条目会保留。")) return;
+  const raw = modId === "reading" ? RAW_BOOKS : RAW_SHOWS, list = modId === "reading" ? state.books : state.shows;
+  const orderMap = new Map(raw.map((r, i) => [r[0], i]));
+  list.sort((a, b) => (orderMap.has(a.id) ? orderMap.get(a.id) : 9999) - (orderMap.has(b.id) ? orderMap.get(b.id) : 9999));
+  if (modId === "reading") state.booksOrderUpdatedAt = Date.now(); else state.showsOrderUpdatedAt = Date.now();
+  saveState(true); showToast("已恢复原始编号顺序"); renderCurrentPage();
+}
+function updateMediaInline(modId, itemId, field, val) {
+  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
+  item[field] = field === "pct" ? Math.min(100, Math.max(0, Number(val) || 0)) : val;
+  item.updatedAt = Date.now(); saveState(true); renderCurrentPage();
+}
+function setMediaStatus(modId, itemId, newStatus) {
+  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
+  item.status = newStatus; if (newStatus === "done") item.pct = 100; item.updatedAt = Date.now();
+  saveState(true); populateTimerLinks(); renderCurrentPage();
+}
+function completeAndAdvanceMedia(modId, itemId) {
+  const list = modId === "reading" ? state.books : state.shows, idx = list.findIndex(x => x.id === itemId); if (idx === -1) return;
+  list[idx].status = "done"; list[idx].pct = 100; list[idx].updatedAt = Date.now();
+  let nextIdx = list.findIndex((x, i) => i > idx && x.status === "todo");
+  if (nextIdx === -1) nextIdx = list.findIndex(x => x.status === "todo");
+  if (nextIdx !== -1) { list[nextIdx].status = "active"; list[nextIdx].updatedAt = Date.now(); showToast(`已完成！递进到：${list[nextIdx].title}`); }
+  else showToast("恭喜，清单已全部完成！");
+  saveState(true); populateTimerLinks(); renderCurrentPage();
+}
+function bumpMediaPct(modId, itemId, delta) {
+  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
+  item.pct = Math.min(100, Math.max(0, (Number(item.pct) || 0) + delta)); item.updatedAt = Date.now(); saveState(true); renderCurrentPage();
+}
+function quickLogMedia(modId, itemId, mins) { addSession(currentDate, modId, mins, "", itemId); showToast(`已记录 ${getModName(modId)} ${fmtMins(mins)}`); renderCurrentPage(); }
+
+/* ==========================================================================
+   11. DEDICATED PAGES: 睡眠 & 锻炼 & 长期规划
+   ========================================================================== */
+function renderSleepPage() {
+  const day = ensureDay(currentDate), s = day.sleep, factors = ["早睡达标", "睡前看手机", "喝了咖啡/茶", "做梦/易醒", "午睡回血"];
+  const recent14 = []; let sumH = 0, cntH = 0;
+  for (let i = 13; i >= 0; i--) {
+    const dStr = addDays(currentDate, -i), sl = state.days[dStr]?.sleep, h = Number(sl?.hours) || 0;
+    if (h > 0) { sumH += h; cntH++; } recent14.push({ dStr, sl, h });
+  }
+  const barsHtml = recent14.map(r => {
+    const px = r.h > 0 ? Math.min(90, Math.max(8, Math.round(r.h / 10 * 90))) : 4;
+    return `<div class="sleep-bar-col" onclick="setDate('${r.dStr}')"><span class="muted" style="font-size:10px;">${r.h || ""}</span><div class="sleep-bar-fill" style="height:${px}px; opacity:${r.h ? 1 : 0.2};"></div><span class="muted" style="font-size:10px;">${r.dStr.slice(8)}</span></div>`;
+  }).join("");
+  const histRows = [...recent14].reverse().filter(r => r.h > 0 || r.sl?.bed || r.sl?.quality).map(r => `
+    <div class="history-day-card" onclick="setDate('${r.dStr}')" style="cursor:pointer;">
+      <div class="history-day-head"><span>${r.dStr} ${getWeekdayCN(r.dStr)}</span><span>${r.h ? r.h + "h" : "未算"}${r.sl?.napMins ? ` + 午休${r.sl.napMins}m` : ""}</span></div>
+      <div class="muted">${r.sl?.bed || "?"} ~ ${r.sl?.wake || "?"}${r.sl?.quality ? ` ｜ ${r.sl.quality}` : ""}${(r.sl?.tags || []).length ? ` ｜ ${r.sl.tags.join("、")}` : ""}${r.sl?.note ? ` ｜ ${escHtml(r.sl.note)}` : ""}</div>
+    </div>
+  `).join("");
+  return `
+    <div class="page-split">
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="tab-dot" style="background:#6d7280"></span>睡眠 (${currentDate})</div><span class="card-meta">${s.hours ? `共 ${s.hours} 小时` : "未记录"}</span></div>
+          <div class="form-2col">
+            <div><label class="field-label">昨晚入睡</label><input type="time" value="${escHtml(s.bed || "")}" onchange="updateSleep('bed', this.value)" style="width:100%;" /></div>
+            <div><label class="field-label">今早起床</label><input type="time" value="${escHtml(s.wake || "")}" onchange="updateSleep('wake', this.value)" style="width:100%;" /></div>
+            <div><label class="field-label">总时长 (h)</label><input type="number" step="0.5" min="0" max="24" value="${escHtml(s.hours || "")}" onchange="updateSleep('hours', this.value)" style="width:100%;" /></div>
+            <div><label class="field-label">午休 (分)</label><input type="number" step="5" min="0" max="240" value="${escHtml(s.napMins || 0)}" onchange="updateSleep('napMins', this.value)" style="width:100%;" /></div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+            <span class="muted">状态：</span>${["精力充沛", "正常", "有点困", "熬夜偏累"].map(q => `<button class="sm ${s.quality === q ? "active-pill" : ""}" onclick="updateSleep('quality', '${q}')">${q}</button>`).join("")}
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+            <span class="muted">标签：</span>${factors.map(f => `<button class="sm ${(s.tags || []).includes(f) ? "active-pill" : ""}" onclick="toggleSleepTag('${f}')">${f}</button>`).join("")}
+          </div>
+          <input type="text" value="${escHtml(s.note || "")}" placeholder="睡眠备注..." onchange="updateSleep('note', this.value)" style="width:100%; margin-top:10px;" />
+        </div>
+      </div>
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-header"><div class="card-title">睡眠 · 日常记录汇总</div><div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">近14天均 ${cntH ? (sumH / cntH).toFixed(1) + "h" : "暂无"}</span><button class="sm" onclick="openExportSingleModule('sleep')">导出</button></div></div>
+          <div class="sleep-bars">${barsHtml}</div><div class="divider"></div>
+          <div style="max-height:400px; overflow-y:auto;">${histRows || `<div class="muted">近14天暂无睡眠记录</div>`}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function updateSleep(field, val) {
+  const day = ensureDay(currentDate); day.sleep[field] = val; day.sleep.updatedAt = Date.now();
+  if ((field === "bed" || field === "wake") && day.sleep.bed && day.sleep.wake) {
+    const [bh, bm] = day.sleep.bed.split(":").map(Number), [wh, wm] = day.sleep.wake.split(":").map(Number);
+    let diff = (wh * 60 + wm) - (bh * 60 + bm); if (diff < 0) diff += 24 * 60;
+    day.sleep.hours = (diff / 60).toFixed(1);
+  }
+  saveState(true); renderCurrentPage();
+}
+function toggleSleepTag(tag) {
+  const s = ensureDay(currentDate).sleep; if (!s.tags) s.tags = [];
+  s.tags = s.tags.includes(tag) ? s.tags.filter(t => t !== tag) : [...s.tags, tag]; s.updatedAt = Date.now();
+  saveState(true); renderCurrentPage();
+}
+
+function renderExercisePage() {
+  const day = ensureDay(currentDate), items = day.exercise.items || [], todayMins = items.reduce((a, b) => a + b.mins, 0);
+  const kinds = ["跑步", "力量训练", "拉伸/散步", "球类", "骑行/游泳", "核心/HIIT"];
+  const allDates = Object.keys(state.days).sort().reverse(), cutoff = addDays(currentDate, -29);
+  let sumMins30 = 0, activeDays30 = 0;
+  const histHtml = allDates.filter(d => d >= cutoff && d <= currentDate).map(dStr => {
+    const list = state.days[dStr]?.exercise?.items || []; if (!list.length) return "";
+    activeDays30++; const daySum = list.reduce((a, b) => a + b.mins, 0); sumMins30 += daySum;
+    return `
+      <div class="history-day-card">
+        <div class="history-day-head"><span style="cursor:pointer;" onclick="setDate('${dStr}')">${dStr} ${getWeekdayCN(dStr)}</span><span>${fmtMins(daySum)}</span></div>
+        ${list.map(x => `<div class="muted" style="display:flex; justify-content:space-between; padding:2px 0;"><span><span class="tag-chip">${escHtml(x.kind)}</span><strong>${fmtMins(x.mins)}</strong> (${escHtml(x.intensity || "中等")}) ${escHtml(x.note || "")}</span><button class="xs ghost" onclick="deleteExerciseItem('${dStr}','${x.id}')">✕</button></div>`).join("")}
+      </div>
+    `;
+  }).filter(Boolean).join("");
+  return `
+    <div class="page-split">
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="tab-dot" style="background:#4e8a55"></span>锻炼 (${currentDate})</div><div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">今日 ${fmtMins(todayMins)} · 连续 ${calcExerciseStreak()} 天</span><button class="sm primary" onclick="startQuickTimerFor('exercise')">▶ 计时</button></div></div>
+          <div class="form-2col">
+            <select id="ex-kind">${kinds.map(k => `<option value="${k}">${k}</option>`).join("")}</select>
+            <select id="ex-intensity"><option value="轻松">强度：轻松</option><option value="中等" selected>强度：中等</option><option value="高强度">强度：高强度</option></select>
+          </div>
+          <input type="text" id="ex-note" placeholder="运动指标或感受（如：5公里 28分钟）" style="width:100%; margin-bottom:8px;" />
+          <div class="quick-btns">
+            <button class="sm" onclick="quickLogExercise(15)">+15m</button><button class="sm" onclick="quickLogExercise(30)">+30m</button>
+            <button class="sm" onclick="quickLogExercise(45)">+45m</button><button class="sm" onclick="quickLogExercise(60)">+1h</button>
+            <input type="number" id="ex-custom-m" placeholder="分钟" min="1" style="width:72px; padding:4px 6px;" />
+            <button class="sm primary" onclick="quickLogExerciseCustom()">记入</button>
+          </div>
+          ${items.length ? `<div class="divider"></div><div class="session-list">${items.map(it => `<div class="session-row"><div class="session-info"><span class="tag-chip">${escHtml(it.kind)}</span><strong>${fmtMins(it.mins)}</strong><span class="muted">${escHtml(it.intensity || "")}</span><span>${escHtml(it.note)}</span></div><button class="xs ghost" onclick="deleteExerciseItem('${currentDate}','${it.id}')">✕</button></div>`).join("")}</div>` : ""}
+        </div>
+      </div>
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-header"><div class="card-title">锻炼 · 日常记录汇总</div><div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">近30天 ${activeDays30}天 · ${fmtMins(sumMins30)}</span><button class="sm" onclick="openExportSingleModule('exercise')">导出</button></div></div>
+          <div style="max-height:500px; overflow-y:auto;">${histHtml || `<div class="muted">近30天暂无锻炼记录</div>`}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function quickLogExercise(mins) { addExerciseItem(currentDate, document.getElementById("ex-kind")?.value || "锻炼", mins, document.getElementById("ex-intensity")?.value || "中等", document.getElementById("ex-note")?.value || ""); showToast(`已记录 ${fmtMins(mins)}`); renderCurrentPage(); }
+function quickLogExerciseCustom() { const m = Number(document.getElementById("ex-custom-m")?.value); if (!m || m <= 0) { showToast("请输入有效分钟数"); return; } quickLogExercise(m); }
+
+function renderPlansPage() {
+  const list = state.plans.map((p, idx) => ({ p, idx })).filter(({ p }) => planFilter === "all" || p.cat === planFilter);
+  const cardsHtml = list.length ? list.map(({ p, idx }) => {
+    const done = p.steps.filter(s => s.done).length, total = p.steps.length, pct = total ? Math.round(done / total * 100) : 0;
+    let mins = 0; Object.values(state.days).forEach(d => (d.sessions || []).forEach(s => { if (s.linkId === p.id) mins += s.mins; }));
+    return `
+      <div class="plan-card" draggable="true" ondragstart="onDragStart(event,'plan',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'plan',${idx})">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+          <div>${sortMode ? `<span class="drag-handle">⋮⋮</span>` : ""}<span class="tag-chip">${escHtml(p.cat)}</span><strong style="font-size:15px;">${escHtml(p.name)}</strong></div>
+          <div class="row-actions">${sortMode ? `<button class="xs ghost" onclick="moveItemInList('plans',${idx},-1)">↑</button><button class="xs ghost" onclick="moveItemInList('plans',${idx},1)">↓</button>` : ""}<button class="sm" onclick="openPlanModal('${p.id}')">编辑</button></div>
+        </div>
+        <div class="muted">进度 ${done}/${total} (${pct}%) ｜ 累计 ${fmtMins(mins)}${p.deadline ? ` ｜ 截止 ${escHtml(p.deadline)}` : ""}</div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div>${p.steps.map((st, sIdx) => `
+          <div class="todo-item">
+            <input type="checkbox" ${st.done ? "checked" : ""} onchange="togglePlanStep('${p.id}','${st.id}')" />
+            <div class="todo-text ${st.done ? "done" : ""}" style="font-size:13px;">${escHtml(st.text)}</div>
+            <div class="row-actions">${sortMode ? `<button class="xs ghost" onclick="movePlanStep('${p.id}',${sIdx},-1)">↑</button><button class="xs ghost" onclick="movePlanStep('${p.id}',${sIdx},1)">↓</button>` : ""}${!st.done ? `<button class="xs ghost" onclick="pushStepToToday('${p.id}','${st.id}')">→今日</button>` : ""}</div>
+          </div>
+        `).join("")}</div>
+      </div>
+    `;
+  }).join("") : `<div class="card"><div class="muted">该分类暂无长期规划</div></div>`;
+  return `
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">${["all", "科研论文", "技能与出路", "生活与成长"].map(c => `<button class="sm ${planFilter === c ? "active-pill" : ""}" onclick="setPlanFilter('${c}')">${c === "all" ? "全部" : c}</button>`).join("")}</div>
+        <button class="primary sm" onclick="openPlanModal()">+ 新建规划</button>
+      </div>
+      <div class="plans-grid">${cardsHtml}</div>
+    </div>
+  `;
+}
+function setPlanFilter(cat) { planFilter = cat; renderCurrentPage(); }
+function togglePlanStep(planId, stepId) { const p = state.plans.find(x => x.id === planId), st = p?.steps.find(s => s.id === stepId); if (!st) return; st.done = !st.done; p.updatedAt = Date.now(); saveState(true); renderCurrentPage(); }
+function movePlanStep(planId, sIdx, delta) { const p = state.plans.find(x => x.id === planId); if (p && moveArrayItem(p.steps, sIdx, sIdx + delta)) { p.updatedAt = Date.now(); saveState(true); renderCurrentPage(); } }
+function pushStepToToday(planId, stepId) {
+  const st = state.plans.find(x => x.id === planId)?.steps.find(s => s.id === stepId); if (!st) return;
+  const day = ensureDay(currentDate); if (day.todos.some(t => t.stepId === stepId)) { showToast("已在当天待办中"); return; }
+  day.todos.push({ id: uid("td"), text: st.text, planId, stepId, done: false, updatedAt: Date.now() }); saveState(true); showToast(`已推送到 ${currentDate} 首页`);
+}
+
+/* ==========================================================================
+   12. MODALS: 选栏与排序, PLANS, MEDIA, EXPORT
+   ========================================================================== */
+function openModal(id) { if (id === "modal-columns") renderColumnModal(); document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+
+function renderColumnModal() {
+  const modOrder = state.settings.moduleOrder || DEFAULT_MODULE_ORDER;
+  document.getElementById("module-sort-list").innerHTML = modOrder.map((id, idx) => {
+    const m = DEFAULT_MODULES[id];
+    return `
+      <div class="sort-row" draggable="true" ondragstart="onDragStart(event,'modOrder',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'modOrder',${idx})">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;"><input type="checkbox" ${state.settings.visibleModules[id] ? "checked" : ""} onchange="toggleModuleVisible('${id}', this.checked)" /><span class="tab-dot" style="background:${m.color}"></span><span>${m.name}</span></label>
+        <div style="display:flex; gap:4px;"><button class="xs ghost" onclick="moveModuleOrder(${idx},-1)">↑</button><button class="xs ghost" onclick="moveModuleOrder(${idx},1)">↓</button></div>
+      </div>
+    `;
+  }).join("");
+
+  const panelOrder = state.settings.homePanelOrder || DEFAULT_HOME_PANEL_ORDER;
+  document.getElementById("panel-sort-list").innerHTML = [
+    `<div class="sort-row"><label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;"><input type="checkbox" ${state.settings.visiblePanels.timer ? "checked" : ""} onchange="togglePanelVisible('timer', this.checked)" /><span>顶部计时器条</span></label><span class="muted">固定顶部</span></div>`,
+    ...panelOrder.map((id, idx) => {
+      const p = DEFAULT_HOME_PANELS[id];
+      return `
+        <div class="sort-row" draggable="true" ondragstart="onDragStart(event,'panelOrder',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'panelOrder',${idx})">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;"><input type="checkbox" ${state.settings.visiblePanels[id] ? "checked" : ""} onchange="togglePanelVisible('${id}', this.checked)" /><span>${p.name}</span></label>
+          <div style="display:flex; gap:4px;"><button class="xs ghost" onclick="movePanelOrder(${idx},-1)">↑</button><button class="xs ghost" onclick="movePanelOrder(${idx},1)">↓</button></div>
+        </div>
+      `;
+    })
+  ].join("");
+}
+
+function moveModuleOrder(idx, delta) { if (moveArrayItem(state.settings.moduleOrder, idx, idx + delta)) { state.settings.moduleOrderUpdatedAt = Date.now(); saveState(true); renderNavTabs(); renderTimerCategoryOptions(); renderColumnModal(); renderCurrentPage(); } }
+function movePanelOrder(idx, delta) { if (moveArrayItem(state.settings.homePanelOrder, idx, idx + delta)) { state.settings.homePanelOrderUpdatedAt = Date.now(); saveState(true); renderColumnModal(); renderCurrentPage(); } }
+function resetModuleOrder() { state.settings.moduleOrder = [...DEFAULT_MODULE_ORDER]; state.settings.moduleOrderUpdatedAt = Date.now(); saveState(true); renderNavTabs(); renderTimerCategoryOptions(); renderColumnModal(); renderCurrentPage(); }
+function resetHomePanelOrder() { state.settings.homePanelOrder = [...DEFAULT_HOME_PANEL_ORDER]; state.settings.homePanelOrderUpdatedAt = Date.now(); saveState(true); renderColumnModal(); renderCurrentPage(); }
+function togglePanelVisible(id, checked) { state.settings.visiblePanels[id] = checked; saveState(false); applyLayout(); renderCurrentPage(); }
+function toggleModuleVisible(id, checked) { state.settings.visibleModules[id] = checked; saveState(false); renderCurrentPage(); }
+function showAllModules() { Object.keys(state.settings.visiblePanels).forEach(k => state.settings.visiblePanels[k] = true); Object.keys(state.settings.visibleModules).forEach(k => state.settings.visibleModules[k] = true); saveState(false); applyLayout(); renderColumnModal(); renderCurrentPage(); }
+
+function openPlanModal(planId = "") {
+  const plan = planId ? state.plans.find(p => p.id === planId) : null;
+  document.getElementById("plan-modal-title").textContent = plan ? "编辑长期规划" : "新建长期规划";
+  document.getElementById("edit-plan-id").value = plan ? plan.id : "";
+  document.getElementById("edit-plan-name").value = plan ? plan.name : "";
+  document.getElementById("edit-plan-cat").value = plan ? plan.cat : "科研论文";
+  document.getElementById("edit-plan-deadline").value = plan ? (plan.deadline || "") : "";
+  document.getElementById("edit-plan-steps").value = plan ? plan.steps.map(s => (s.done ? "[x] " : "") + s.text).join("\n") : "";
+  document.getElementById("btn-del-plan").classList.toggle("hidden", !plan);
+  openModal("modal-plan");
+}
+function savePlanModal() {
+  const id = document.getElementById("edit-plan-id").value, name = document.getElementById("edit-plan-name").value.trim(); if (!name) { showToast("请输入规划名称"); return; }
+  const steps = document.getElementById("edit-plan-steps").value.split("\n").map(l => l.trim()).filter(Boolean).map(line => { const done = line.startsWith("[x] ") || line.startsWith("[X] "); return { id: uid("st"), text: done ? line.slice(4).trim() : line, done }; });
+  if (id) { const p = state.plans.find(x => x.id === id); if (p) { p.name = name; p.cat = document.getElementById("edit-plan-cat").value; p.deadline = document.getElementById("edit-plan-deadline").value; p.steps = steps; p.updatedAt = Date.now(); } }
+  else state.plans.push({ id: uid("plan"), name, cat: document.getElementById("edit-plan-cat").value, deadline: document.getElementById("edit-plan-deadline").value, steps, updatedAt: Date.now() });
+  saveState(true); closeModal("modal-plan"); populateTimerLinks(); renderCurrentPage();
+}
+function deleteCurrentPlan() { const id = document.getElementById("edit-plan-id").value; if (!id || !confirm("确定删除该规划吗？")) return; addTombstone(id); state.plans = state.plans.filter(p => p.id !== id); saveState(true); closeModal("modal-plan"); populateTimerLinks(); renderCurrentPage(); }
+
+function populateMediaStageSelect(modId, selectedIdx) {
+  const stages = modId === "reading" ? BOOK_STAGES : SHOW_STAGES;
+  document.getElementById("em-stage").innerHTML = stages.map((s, i) => `<option value="${i}" ${Number(selectedIdx) === i ? "selected" : ""}>${escHtml(s)}</option>`).join("");
+}
+function openMediaModal(modId, itemId) {
+  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
+  document.getElementById("media-modal-title").textContent = `编辑${modId === "reading" ? "书籍" : "影视"}详情`;
+  document.getElementById("em-type").value = modId; document.getElementById("em-id").value = item.id; document.getElementById("em-title").value = item.title;
+  populateMediaStageSelect(modId, item.stageIdx || 0);
+  document.getElementById("em-meta").value = item.meta || ""; document.getElementById("em-status").value = item.status || "todo";
+  document.getElementById("em-pct").value = item.pct || 0; document.getElementById("em-progress").value = item.progress || "";
+  document.getElementById("em-next-goal").value = item.nextGoal || ""; document.getElementById("em-rating").value = item.rating || "";
+  document.getElementById("em-review").value = item.review || ""; document.getElementById("btn-del-media").classList.remove("hidden");
+  openModal("modal-media");
+}
+function openNewMediaModal(modId) {
+  document.getElementById("media-modal-title").textContent = `新增${modId === "reading" ? "书籍" : "影视"}`;
+  document.getElementById("em-type").value = modId; document.getElementById("em-id").value = ""; document.getElementById("em-title").value = "";
+  populateMediaStageSelect(modId, 0);
+  document.getElementById("em-meta").value = ""; document.getElementById("em-status").value = "active"; document.getElementById("em-pct").value = 0;
+  document.getElementById("em-progress").value = ""; document.getElementById("em-next-goal").value = ""; document.getElementById("em-rating").value = "";
+  document.getElementById("em-review").value = ""; document.getElementById("btn-del-media").classList.add("hidden");
+  openModal("modal-media");
+}
+function saveMediaModal() {
+  const modId = document.getElementById("em-type").value, id = document.getElementById("em-id").value, title = document.getElementById("em-title").value.trim();
+  if (!title) { showToast("名称不能为空"); return; }
+  const stageIdx = Number(document.getElementById("em-stage").value) || 0, stages = modId === "reading" ? BOOK_STAGES : SHOW_STAGES;
+  const data = {
+    title, stageIdx, cat: stages[stageIdx] || "自定义", meta: document.getElementById("em-meta").value.trim(),
+    status: document.getElementById("em-status").value, pct: Math.min(100, Math.max(0, Number(document.getElementById("em-pct").value) || 0)),
+    progress: document.getElementById("em-progress").value.trim(), nextGoal: document.getElementById("em-next-goal").value.trim(),
+    rating: document.getElementById("em-rating").value, review: document.getElementById("em-review").value.trim(), updatedAt: Date.now()
+  };
+  if (data.status === "done" && data.pct < 100) data.pct = 100;
+  const list = modId === "reading" ? state.books : state.shows;
+  if (id) { const idx = list.findIndex(x => x.id === id); if (idx !== -1) list[idx] = { ...list[idx], ...data }; }
+  else { list.unshift({ id: uid(modId === "reading" ? "b" : "s"), note: "", ...data }); if (modId === "reading") state.booksOrderUpdatedAt = Date.now(); else state.showsOrderUpdatedAt = Date.now(); }
+  saveState(true); closeModal("modal-media"); populateTimerLinks(); renderCurrentPage();
+}
+function deleteMediaItem() {
+  const modId = document.getElementById("em-type").value, id = document.getElementById("em-id").value;
+  if (!id || !confirm("确定删除这条记录吗？")) return;
+  addTombstone(id);
+  if (modId === "reading") state.books = state.books.filter(x => x.id !== id); else state.shows = state.shows.filter(x => x.id !== id);
+  saveState(true); closeModal("modal-media"); populateTimerLinks(); renderCurrentPage();
+}
+
+/* ==========================================================================
+   13. EXPORT & LOCAL BACKUP
+   ========================================================================== */
+function getExportPartsList() {
+  const mods = getOrderedModules().map(m => ({ id: m.id, label: (m.type === "media" ? `${m.name}（含总进度）` : m.name) }));
+  return [...mods, { id: "plans", label: "待办与长期规划" }, { id: "diary", label: "自我日记" }];
+}
+let selectedExportParts = { literature: true, coding: true, writing: true, watching: true, reading: true, sleep: true, exercise: true, plans: true, diary: true };
+
+function openExportModal(preset = "custom") {
+  const isWx = typeof navigator !== "undefined" && /MicroMessenger/i.test(navigator.userAgent || "");
+  document.getElementById("wechat-export-tip").classList.toggle("hidden", !isWx);
+  const parts = getExportPartsList();
+  if (preset === "diary") { parts.forEach(p => selectedExportParts[p.id] = (p.id === "diary")); document.getElementById("exp-range").value = "all"; document.getElementById("exp-format").value = "md"; }
+  else { parts.forEach(p => selectedExportParts[p.id] = true); document.getElementById("exp-range").value = "current"; }
+  document.getElementById("exp-start").value = addDays(currentDate, -6); document.getElementById("exp-end").value = currentDate;
+  onExpRangeChange(); renderExportPartsGrid(); refreshExportPreview(); openModal("modal-export");
+}
+function renderExportPartsGrid() {
+  document.getElementById("exp-parts-grid").innerHTML = getExportPartsList().map(p => `<label class="check-pill"><input type="checkbox" ${selectedExportParts[p.id] ? "checked" : ""} onchange="toggleExportPart('${p.id}', this.checked)" /><span>${p.label}</span></label>`).join("");
+}
+function toggleExportPart(id, checked) { selectedExportParts[id] = checked; refreshExportPreview(); }
+function setExportParts(mode) {
+  getExportPartsList().forEach(p => {
+    if (mode === "all") selectedExportParts[p.id] = true;
+    else if (mode === "none") selectedExportParts[p.id] = false;
+    else if (mode === "diary") selectedExportParts[p.id] = (p.id === "diary");
+    else if (mode === "research") selectedExportParts[p.id] = ["literature", "coding", "writing"].includes(p.id);
+  });
+  renderExportPartsGrid(); refreshExportPreview();
+}
+function onExpRangeChange() { document.getElementById("exp-custom-dates").classList.toggle("hidden", document.getElementById("exp-range").value !== "custom"); refreshExportPreview(); }
+function getExportDateList() {
+  const range = document.getElementById("exp-range").value, allDates = Object.keys(state.days).sort();
+  if (range === "current") return [currentDate];
+  if (range === "week") { const out = []; for (let i = 6; i >= 0; i--) out.push(addDays(currentDate, -i)); return out; }
+  if (range === "month") { const prefix = currentDate.slice(0, 7), out = allDates.filter(d => d.startsWith(prefix)); if (!out.includes(currentDate)) out.push(currentDate); return out.sort(); }
+  if (range === "custom") {
+    const s = document.getElementById("exp-start").value || currentDate, e = document.getElementById("exp-end").value || currentDate;
+    const out = []; let ptr = s <= e ? s : e; const end = s <= e ? e : s; let g = 0;
+    while (ptr <= end && g++ < 800) { out.push(ptr); ptr = addDays(ptr, 1); } return out;
+  }
+  return allDates.length ? allDates : [currentDate];
+}
+function buildExportOutput() {
+  const dates = getExportDateList(), fmt = document.getElementById("exp-format").value, parts = selectedExportParts;
+  if (fmt === "json") {
+    const out = { exportedAt: new Date().toISOString(), range: dates, days: {} };
+    dates.forEach(dStr => {
+      const d = state.days[dStr]; if (!d) return; const slice = {};
+      const timeCats = ["literature", "coding", "writing", "watching", "reading"].filter(c => parts[c]);
+      if (timeCats.length) slice.sessions = (d.sessions || []).filter(s => timeCats.includes(s.category));
+      if (parts.sleep) slice.sleep = d.sleep; if (parts.exercise) slice.exercise = d.exercise;
+      if (parts.plans) slice.todos = d.todos; if (parts.diary) slice.diary = d.diary;
+      out.days[dStr] = slice;
+    });
+    if (parts.plans) out.plans = state.plans;
+    if (parts.reading) out.booksProgress = state.books.filter(b => b.status !== "todo" || b.progress || b.review);
+    if (parts.watching) out.showsProgress = state.shows.filter(s => s.status !== "todo" || s.progress || s.review);
+    return JSON.stringify(out, null, 2);
+  }
+  const allKeys = getExportPartsList().map(p => p.id), onlyDiary = allKeys.every(k => k === "diary" ? parts.diary : !parts[k]);
+  let md = onlyDiary ? `# 自我日记本\n\n` : `# 研途日常与规划导出\n\n`;
+  dates.forEach(dStr => {
+    const d = state.days[dStr]; if (!d) return; let block = "";
+    getOrderedModules().forEach(mod => {
+      if (!parts[mod.id]) return;
+      if (mod.id === "sleep") {
+        if (d.sleep?.hours || d.sleep?.bed || d.sleep?.wake || d.sleep?.quality) block += `### 睡眠\n- ${d.sleep.bed || "?"} ~ ${d.sleep.wake || "?"}（${d.sleep.hours || "?"}h${d.sleep.napMins ? ` + 午休${d.sleep.napMins}m` : ""}）${d.sleep.quality ? `｜${d.sleep.quality}` : ""}${d.sleep.note ? `｜${d.sleep.note}` : ""}\n\n`;
+      } else if (mod.id === "exercise") {
+        if ((d.exercise?.items?.length || 0) > 0) { const sum = d.exercise.items.reduce((a, b) => a + b.mins, 0); block += `### 锻炼（${fmtMins(sum)}）\n`; d.exercise.items.forEach(x => { block += `- ${x.kind} ${fmtMins(x.mins)} (${x.intensity || "中等"})${x.note ? `：${x.note}` : ""}\n`; }); block += `\n`; }
+      } else {
+        const list = (d.sessions || []).filter(s => s.category === mod.id);
+        if (list.length) { const sum = list.reduce((a, b) => a + b.mins, 0); block += `### ${mod.name}（${fmtMins(sum)}）\n`; list.forEach(s => { block += `- ${fmtMins(s.mins)}${s.subType ? ` [${s.subType}]` : ""}${s.titleOrTarget ? ` ${s.titleOrTarget}` : ""}${s.wordCount ? ` (+${s.wordCount}字)` : ""}${s.linkLabel ? ` · [${s.linkLabel}]` : ""}${s.note ? `：${s.note}` : ""}\n`; }); block += `\n`; }
+      }
+    });
+    if (parts.plans && (d.todos?.length || 0) > 0) { block += `### 今日待办\n`; d.todos.forEach(t => { block += `- [${t.done ? "x" : " "}] ${t.text}\n`; }); block += `\n`; }
+    if (parts.diary && (d.diary?.text?.trim() || d.diary?.mood)) { if (!onlyDiary) block += `### 自我日记\n`; if (d.diary.mood) block += `> 心境：${d.diary.mood}\n\n`; if (d.diary.text?.trim()) block += `${d.diary.text.trim()}\n\n`; }
+    if (block) md += `## ${dStr} ${getWeekdayCN(dStr)}\n\n${block}`;
+  });
+  if (parts.plans && state.plans.length) { md += `## 长期规划进度\n\n`; state.plans.forEach(p => { const done = p.steps.filter(s => s.done).length; md += `### ${p.name}（${p.cat}｜${done}/${p.steps.length}）\n`; p.steps.forEach(s => { md += `- [${s.done ? "x" : " "}] ${s.text}\n`; }); md += `\n`; }); }
+  if (parts.watching) { const active = state.shows.filter(s => s.status === "active"), done = state.shows.filter(s => s.status === "done"); md += `## 追剧总进度（${done.length}/${state.shows.length}）\n\n`; if (active.length) md += `**当前在追**：\n` + active.map(s => `- ${s.title}｜进度：${s.progress || "未记"} (${s.pct || 0}%)`).join("\n") + "\n\n"; if (done.length) md += `**已看完 (${done.length})**：` + done.map(s => s.title).join("、") + "\n\n"; }
+  if (parts.reading) { const active = state.books.filter(b => b.status === "active"), done = state.books.filter(b => b.status === "done"); md += `## 读书总进度（${done.length}/${state.books.length}）\n\n`; if (active.length) md += `**当前在读**：\n` + active.map(b => `- ${b.title}｜进度：${b.progress || "未记"} (${b.pct || 0}%)`).join("\n") + "\n\n"; if (done.length) md += `**已读完 (${done.length})**：` + done.map(b => b.title).join("、") + "\n\n"; }
+  return md.trim() || "（当前所选日期范围与板块暂无内容）";
+}
+function refreshExportPreview() { const txt = buildExportOutput(); document.getElementById("exp-preview").value = txt; document.getElementById("exp-preview-len").textContent = `${txt.length} 字符`; }
+function copyExportPreview() {
+  const txt = document.getElementById("exp-preview").value;
+  navigator.clipboard?.writeText(txt).then(() => showToast("已复制到剪贴板")).catch(() => { document.getElementById("exp-preview").select(); document.execCommand("copy"); showToast("已复制"); });
+}
+function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
+  const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function downloadCustomExport() {
+  const fmt = document.getElementById("exp-format").value;
+  const onlyDiary = getExportPartsList().every(p => p.id === "diary" ? selectedExportParts.diary : !selectedExportParts[p.id]);
+  downloadFile(`${onlyDiary ? "自我日记" : "研途导出"}_${getLocalDateStr()}.${fmt === "json" ? "json" : "md"}`, buildExportOutput());
+  showToast("已触发文件下载");
+}
+function downloadFullJson() { downloadFile(`研途完整备份_${getLocalDateStr()}.json`, JSON.stringify(state, null, 2), "application/json"); showToast("完整明文备份已导出"); }
+function handleImportFile(e) {
+  const file = e.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data !== "object" || (!data.days && !data.books && !data.plans)) { showToast("无法识别的备份文件"); return; }
+      pendingImportData = data;
+      document.getElementById("import-summary").textContent = `已读取备份：含 ${Object.keys(data.days || {}).length} 天记录、${(data.plans || []).length} 个规划。`;
+      const row = document.getElementById("import-mode-row"); row.classList.remove("hidden"); row.style.display = "flex";
+    } catch (err) { showToast("JSON 解析失败"); }
+  };
+  reader.readAsText(file); e.target.value = "";
+}
+function confirmImport(mode) {
+  if (!pendingImportData) return;
+  const inc = pendingImportData;
+  if (mode === "overwrite") { const def = defaultState(); state = { ...def, ...inc, settings: { ...def.settings, ...(inc.settings || {}) } }; }
+  else state = mergeStates(state, inc);
+  cancelImport(); saveState(true); applyTheme(); renderNavTabs(); applyLayout(); renderTimerUI(); renderCurrentPage();
+  showToast(mode === "overwrite" ? "已覆盖恢复备份" : "已完成智能合并导入");
+}
+function cancelImport() { pendingImportData = null; document.getElementById("import-mode-row").classList.add("hidden"); }
+
+/* ==========================================================================
+   14. INIT & AUTO-SYNC LIFECYCLE
+   ========================================================================== */
+applyTheme();
+renderNavTabs();
+applyLayout();
+renderDateHeader();
+renderTimerUI();
+renderCurrentPage();
+
+if (syncCfg.enabled && syncCfg.token && syncCfg.passphrase) {
+  setSyncStatus("pending");
+  syncPullAndMerge(false);
+} else if (syncCfg.enabled) {
+  setSyncStatus("err", "请重新输入口令或Token");
+} else {
+  setSyncStatus("off");
+}
+
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && syncCfg.enabled && syncCfg.token && syncCfg.passphrase) {
+      if (Date.now() - lastAutoPullAt > 15000) {
+        lastAutoPullAt = Date.now();
+        syncPullAndMerge(false);
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>

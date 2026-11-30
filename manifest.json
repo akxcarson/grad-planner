@@ -1,0 +1,22 @@
+{
+  "name": "研途日常与规划",
+  "short_name": "研途日常",
+  "description": "个人读研科研日常记录、追剧读书递进与规划工具",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbfbfa",
+  "theme_color": "#1f1f1f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
