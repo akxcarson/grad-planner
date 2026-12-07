@@ -438,49 +438,67 @@
         <div id="sync-security-warn" class="hidden" style="background:var(--warn-soft); padding:8px 10px; border-radius:6px; font-size:12.5px;">
           提示：当前未处于 HTTPS 环境，部分浏览器的端到端加密接口可能受限；部署到 GitHub Pages（HTTPS）后即可在 Mac 与 iPhone 正常加密同步。
         </div>
-        <div style="font-size:12.5px; color:var(--text-secondary); background:var(--bg-muted); padding:9px 11px; border-radius:8px;">
-          所有记录在上传前均在本地用你的<strong>加密口令（AES-256-GCM）</strong>加密成密文后再写入你的 GitHub 私有仓库，日记和个人进度在云端也是密文。
+        <div style="font-size:12.5px; color:var(--text-secondary); background:var(--bg-muted); padding:9px 11px; border-radius:8px; line-height:1.55;">
+          所有记录在上传前均在本地用你的<strong>加密口令（AES-256-GCM）</strong>加密成密文后再写入你的 GitHub 私有仓库。<br/>
+          <span class="muted" style="font-size:11.5px;">手机端提示：iPhone Safari、添加到主屏幕、微信内置浏览器的本地存储互相独立；且国内蜂窝网络常屏蔽 <code>api.github.com</code>，如超时可切换网络/代理。</span>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:8px; padding:9px 11px; background:var(--bg-card);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <strong style="font-size:12.5px;">Mac / 手机快速配对（推荐）</strong>
+            <button type="button" class="sm" onclick="copySyncPairingCode()">从当前配置生成配对码</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="sync-pair-input" placeholder="手机端：粘贴 Mac 生成的 GRADPAIR:... 配对码" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="flex:1; min-width:180px;" />
+            <button type="button" class="sm primary" onclick="applySyncPairingCode()">导入配对码</button>
+          </div>
+          <div id="sync-pair-hint" class="muted" style="font-size:11.5px; margin-top:4px;">配对码使用你的加密口令加密存储配置，导入时只需再输入一致的加密口令即可自动填好全部字段。</div>
         </div>
         <div class="form-2col">
           <div>
             <label class="field-label">GitHub 用户名 (Owner)</label>
-            <input type="text" id="sync-owner" placeholder="如：carson" style="width:100%;" />
+            <input type="text" id="sync-owner" placeholder="如：akxcarson" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;" />
           </div>
           <div>
             <label class="field-label">私有数据仓库名 (Repo)</label>
-            <input type="text" id="sync-repo" placeholder="如：grad-life-data" style="width:100%;" />
+            <input type="text" id="sync-repo" placeholder="如：grad-life-data" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;" />
           </div>
         </div>
         <div class="form-2col">
           <div>
-            <label class="field-label">分支名 (Branch)</label>
-            <input type="text" id="sync-branch" value="main" style="width:100%;" />
+            <label class="field-label">分支名 (Branch，区分大小写)</label>
+            <input type="text" id="sync-branch" value="main" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;" />
           </div>
           <div>
             <label class="field-label">数据文件路径</label>
-            <input type="text" id="sync-path" value="data.json" style="width:100%;" />
+            <input type="text" id="sync-path" value="data.json" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="width:100%;" />
           </div>
         </div>
         <div>
           <label class="field-label">GitHub Fine-grained Token（仅授权该私有仓库 Contents 读写）</label>
-          <input type="password" id="sync-token" placeholder="github_pat_..." style="width:100%;" />
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="password" id="sync-token" placeholder="github_pat_..." autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="flex:1;" />
+            <button type="button" class="sm ghost" onclick="toggleSyncSecret('sync-token', this)">显示</button>
+          </div>
         </div>
         <div>
           <label class="field-label">端到端加密口令（各设备必须填写完全一致的口令）</label>
-          <input type="password" id="sync-pass" placeholder="请设置并牢记你的同步加密口令" style="width:100%;" />
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="password" id="sync-pass" placeholder="请设置并牢记你的同步加密口令" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" style="flex:1;" />
+            <button type="button" class="sm ghost" onclick="toggleSyncSecret('sync-pass', this)">显示</button>
+          </div>
         </div>
         <label class="check-pill">
           <input type="checkbox" id="sync-remember" checked />
           <span>在此设备本地记住 Token 与加密口令（公共电脑请取消勾选）</span>
         </label>
-        <div id="sync-status-detail" class="muted"></div>
+        <div id="sync-status-detail" class="muted" style="font-size:12px; line-height:1.5; word-break:break-word;"></div>
       </div>
       <div class="modal-foot" style="justify-content:space-between;">
         <button class="sm danger" onclick="clearSyncConfig()">清除本地凭据</button>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="sm" onclick="manualForcePull()" title="用云端数据覆盖本机">拉取云端</button>
           <button class="sm" onclick="manualForcePush()" title="用本机数据覆盖云端">推至云端</button>
-          <button class="primary sm" onclick="saveAndSyncNow()">保存并智能同步</button>
+          <button class="primary sm" id="sync-save-btn" onclick="saveAndSyncNow()">保存并智能同步</button>
         </div>
       </div>
     </div>
@@ -947,6 +965,150 @@ const RAW_SHOWS = [
   ["ns54",5,"《守望尘世》The Leftovers","美剧","存在主义、失落感与直面无常的人生意义"]
 ];
 
+const DOC_STAGES = [
+  "优先：B站自然类 (9)",
+  "B站其他类型 (2)",
+  "腾讯视频 (21)",
+  "优酷 (5)",
+  "咪咕视频 (2)",
+  "爱奇艺 (1)",
+  "央视 (85)"
+];
+
+const DOC_NOTES = [
+  { label: "排序规则", items: "哔哩哔哩自然类纪录片优先，其余哔哩哔哩非自然类及其他平台纪录片顺延排列（共 125 条）" },
+  { label: "跨平台重复提示", items: "《地球脉动3》在「B站 · 《地球脉动2、3》」与「腾讯视频 · 《地球脉动3》」中均有列出，按原平台完整保留" },
+  { label: "额外延伸电影", items: "2024 年自然纪录电影《地球脉动：极境生存》（英国，刘琮旁白）未计入 125 条总数，如需记录可点右上角「+ 新增」加入" }
+];
+
+const RAW_DOCS = [
+  ["dc001",0,"《众生秘境》","哔哩哔哩｜自然类",""],
+  ["dc002",0,"《我们的国家公园》","哔哩哔哩｜自然类",""],
+  ["dc003",0,"《地球脉动2、3》（英国）","哔哩哔哩｜自然类","（腾讯视频另单独列出《地球脉动3》）"],
+  ["dc004",0,"《王朝2》（英国）","哔哩哔哩｜自然类",""],
+  ["dc005",0,"《众神之地》","哔哩哔哩｜自然类",""],
+  ["dc006",0,"《绿色星球》（英国）","哔哩哔哩｜自然类",""],
+  ["dc007",0,"《天行情歌》","哔哩哔哩｜自然类",""],
+  ["dc008",0,"《方舟·东黑冠长臂猿》","哔哩哔哩｜自然类",""],
+  ["dc009",0,"《蓝色星球2》（英国）","哔哩哔哩｜自然类",""],
+  ["dc010",1,"《九零后》","哔哩哔哩｜其他类型",""],
+  ["dc011",1,"《逐鹿：古战场往事》","哔哩哔哩｜其他类型",""],
+  ["dc012",2,"《亚洲》（英国）","腾讯视频",""],
+  ["dc013",2,"《地球脉动3》（英国）","腾讯视频","（B站《地球脉动2、3》已含）"],
+  ["dc014",2,"《百年尤利西斯》（爱尔兰）","腾讯视频",""],
+  ["dc015",2,"《地球上的一年》（英国）","腾讯视频",""],
+  ["dc016",2,"《非凡仪式》（英国）","腾讯视频",""],
+  ["dc017",2,"《勇敢者的征途》","腾讯视频",""],
+  ["dc018",2,"《荒野间谍2》（英国）","腾讯视频",""],
+  ["dc019",2,"《水深火热的星球》（美国）","腾讯视频",""],
+  ["dc020",2,"《王朝》（英国）","腾讯视频",""],
+  ["dc021",2,"《从太空看地球》（英国）","腾讯视频",""],
+  ["dc022",2,"《你这个坏怂》（英国）","腾讯视频",""],
+  ["dc023",2,"《野性都市》（英国）","腾讯视频",""],
+  ["dc024",2,"《佳节》","腾讯视频",""],
+  ["dc025",2,"《七个世界，一个星球》（英国）","腾讯视频",""],
+  ["dc026",2,"《大猫：终极猎食者》（英国）","腾讯视频",""],
+  ["dc027",2,"《文明》（英国）","腾讯视频",""],
+  ["dc028",2,"《行星》（英国）","腾讯视频",""],
+  ["dc029",2,"《奇迹之地》（英国）","腾讯视频",""],
+  ["dc030",2,"《完美星球》（英国）","腾讯视频",""],
+  ["dc031",2,"《长城（国际版）》","腾讯视频",""],
+  ["dc032",2,"《追踪巨型鱼前传1、2》（加拿大）","腾讯视频",""],
+  ["dc033",3,"《哺乳动物星球》（英国）","优酷",""],
+  ["dc034",3,"《宝贝星球》（英国）","优酷",""],
+  ["dc035",3,"《过年的味道》","优酷",""],
+  ["dc036",3,"《江湖搜食记》","优酷",""],
+  ["dc037",3,"《我是李小龙》","优酷",""],
+  ["dc038",4,"《冰冻星球2》（英国）","咪咕视频",""],
+  ["dc039",4,"《一叶茶千夜话》","咪咕视频",""],
+  ["dc040",5,"《命运之船配音版》","爱奇艺",""],
+  ["dc041",6,"《马王堆》","央视",""],
+  ["dc042",6,"《跨越时空的北京中轴线》","央视",""],
+  ["dc043",6,"《中国酿造》","央视",""],
+  ["dc044",6,"《翠云廊》","央视",""],
+  ["dc045",6,"《青海·我们的国家公园2》","央视",""],
+  ["dc046",6,"《卢作孚》","央视",""],
+  ["dc047",6,"《神奇的真菌世界》（法国）","央视",""],
+  ["dc048",6,"《云端上的守望》","央视",""],
+  ["dc049",6,"《雪龙2号与极地探险者》","央视",""],
+  ["dc050",6,"《中国微名片·世界遗产2》","央视","原词条备注：只有1、4、10、19是"],
+  ["dc051",6,"《大敦煌》","央视",""],
+  ["dc052",6,"《大国小鲜-石榴说》","央视",""],
+  ["dc053",6,"《大运河之歌》","央视",""],
+  ["dc054",6,"《鲜生史1、2》","央视",""],
+  ["dc055",6,"《重现凡尔赛宫》","央视",""],
+  ["dc056",6,"《太空旅行手册》","央视",""],
+  ["dc057",6,"《信使》","央视",""],
+  ["dc058",6,"《武器的历史》","央视",""],
+  ["dc059",6,"《重走斯诺之路寻找答案》","央视",""],
+  ["dc060",6,"《智造美好生活》","央视",""],
+  ["dc061",6,"《穿越百年的密码》","央视",""],
+  ["dc062",6,"《宇宙》","央视",""],
+  ["dc063",6,"《河中巨怪-探秘史前怪物》","央视",""],
+  ["dc064",6,"《自然奇异事件簿4》","央视",""],
+  ["dc065",6,"《动物骗徒》","央视",""],
+  ["dc066",6,"《共享经济》","央视",""],
+  ["dc067",6,"《玩的是古》","央视",""],
+  ["dc068",6,"《蔚蓝之境》","央视",""],
+  ["dc069",6,"《遇见工匠》","央视",""],
+  ["dc070",6,"《木星大揭秘》","央视",""],
+  ["dc071",6,"《清酒的诞生》","央视",""],
+  ["dc072",6,"《非洲象家族与我》","央视",""],
+  ["dc073",6,"《疯狂的巴黎环路》","央视",""],
+  ["dc074",6,"《巨型物体拆解》","央视",""],
+  ["dc075",6,"《人类：天生完美的奔跑者》","央视",""],
+  ["dc076",6,"《亚历山大大帝》","央视",""],
+  ["dc077",6,"《生活在世界屋脊》","央视",""],
+  ["dc078",6,"《零重力 太空使命》","央视",""],
+  ["dc079",6,"《气候 双刃剑之战》","央视",""],
+  ["dc080",6,"《做客中国-遇见美好生活》","央视",""],
+  ["dc081",6,"《永不言弃-举重爷爷奋斗史》","央视",""],
+  ["dc082",6,"《小象纳勒迪的故事》","央视",""],
+  ["dc083",6,"《同汤姆·哈迪一起探险》","央视",""],
+  ["dc084",6,"《趣味科学》","央视",""],
+  ["dc085",6,"《天生悍兽》","央视",""],
+  ["dc086",6,"《动物宝宝》","央视",""],
+  ["dc087",6,"《羽之国》","央视",""],
+  ["dc088",6,"《法国野性之美》","央视",""],
+  ["dc089",6,"《动物母亲-宝宝的成长》","央视",""],
+  ["dc090",6,"《拯救动物孤儿2》","央视",""],
+  ["dc091",6,"《极地冒险之旅》","央视",""],
+  ["dc092",6,"《人体24小时》","央视",""],
+  ["dc093",6,"《马来西亚十大毒蛇》","央视",""],
+  ["dc094",6,"《澳大利亚十大毒蛇》","央视",""],
+  ["dc095",6,"《二战怪异武器大揭秘》","央视",""],
+  ["dc096",6,"《生命纽带》","央视",""],
+  ["dc097",6,"《鲨鱼》","央视",""],
+  ["dc098",6,"《进化奇技大盘点》","央视",""],
+  ["dc099",6,"《婴儿的秘密生活》","央视",""],
+  ["dc100",6,"《自然界的群体智慧》","央视",""],
+  ["dc101",6,"《俄罗斯瑰宝-埃尔米塔什博物馆》","央视",""],
+  ["dc102",6,"《地球上的部落》","央视",""],
+  ["dc103",6,"《追捕通缉令-河中巨兽》","央视",""],
+  ["dc104",6,"《动物救助进行时》","央视",""],
+  ["dc105",6,"《重生-特殊产科的故事》","央视",""],
+  ["dc106",6,"《狗狗的秘密生活》","央视",""],
+  ["dc107",6,"《野性威尼斯》","央视",""],
+  ["dc108",6,"《胡迪尼的魔术世界》","央视",""],
+  ["dc109",6,"《格陵兰犬的故事》","央视",""],
+  ["dc110",6,"《天空捕手》","央视",""],
+  ["dc111",6,"《野性法国》","央视",""],
+  ["dc112",6,"《奇异新西兰》","央视",""],
+  ["dc113",6,"《狂野日志》","央视",""],
+  ["dc114",6,"《揭秘古代遗迹》","央视",""],
+  ["dc115",6,"《驯鹿家族与我》","央视",""],
+  ["dc116",6,"《二战的空中传奇-兰开斯特轰炸机》","央视",""],
+  ["dc117",6,"《部落 动物与我-与鳄鱼为敌》","央视",""],
+  ["dc118",6,"《自然传奇-动物怪谈》","央视",""],
+  ["dc119",6,"《河中巨怪-探秘捕鱼部落》","央视",""],
+  ["dc120",6,"《没有他们的世界》","央视",""],
+  ["dc121",6,"《神奇的蘑菇》","央视",""],
+  ["dc122",6,"《与猛兽同行》","央视",""],
+  ["dc123",6,"《无尽的盛宴》","央视",""],
+  ["dc124",6,"《美洲狮-危机边缘的生活》","央视",""],
+  ["dc125",6,"《灵魂香气-香水的故事》","央视",""]
+];
+
 /* ==========================================================================
    2. STATE, DEVICE SYNC CONFIG & MIGRATION
    ========================================================================== */
@@ -993,11 +1155,21 @@ function hydrateShows() {
   }));
 }
 
+function hydrateDocs() {
+  return RAW_DOCS.map(([id, stageIdx, title, meta, note], idx) => ({
+    id, cat: DOC_STAGES[stageIdx], stageIdx, title, meta, note,
+    status: idx === 0 ? "active" : "todo",
+    progress: "", pct: 0, nextGoal: "", rating: "", review: "", updatedAt: 0
+  }));
+}
+
 function defaultState() {
   return {
     version: 4,
     listVersion: 2,
     tombstones: [], // track recent deleted IDs so cross-device sync doesn't resurrect deletions
+    tombstoneTs: {},
+    restoredAt: {},
     settings: {
       theme: "light",
       layoutCols: 1,
@@ -1039,6 +1211,8 @@ function defaultState() {
     booksOrderUpdatedAt: 0,
     shows: hydrateShows(),
     showsOrderUpdatedAt: 0,
+    docs: hydrateDocs(),
+    docsOrderUpdatedAt: 0,
     days: {}
   };
 }
@@ -1052,6 +1226,8 @@ function loadState() {
     return {
       ...def, ...parsed, listVersion: 2,
       tombstones: Array.isArray(parsed.tombstones) ? parsed.tombstones : [],
+      tombstoneTs: (parsed.tombstoneTs && typeof parsed.tombstoneTs === "object") ? parsed.tombstoneTs : {},
+      restoredAt: (parsed.restoredAt && typeof parsed.restoredAt === "object") ? parsed.restoredAt : {},
       settings: {
         ...def.settings, ...(parsed.settings || {}),
         moduleOrder: Array.isArray(parsed.settings?.moduleOrder) && parsed.settings.moduleOrder.length === DEFAULT_MODULE_ORDER.length ? parsed.settings.moduleOrder : def.settings.moduleOrder,
@@ -1066,6 +1242,8 @@ function loadState() {
       writingSections: Array.isArray(parsed.writingSections) ? parsed.writingSections : def.writingSections,
       books: Array.isArray(parsed.books) && parsed.books.length ? parsed.books : def.books,
       shows: Array.isArray(parsed.shows) && parsed.shows.length ? parsed.shows : def.shows,
+      docs: Array.isArray(parsed.docs) && parsed.docs.length ? parsed.docs : def.docs,
+      docsOrderUpdatedAt: parsed.docsOrderUpdatedAt || 0,
       days: parsed.days || {}
     };
   } catch (e) { return defaultState(); }
@@ -1089,9 +1267,11 @@ let currentDate = getLocalDateStr();
 let currentTab = "home";
 let planFilter = "all";
 let sortMode = typeof window !== "undefined" && window.innerWidth > 768;
+let watchingSubList = "shows"; // 'shows' | 'docs'
 let mediaUiState = {
-  watching: { search: "", stage: "all", status: "all", showMoods: false, showSide: true },
-  reading:  { search: "", stage: "all", status: "all", showMoods: false, showSide: true }
+  books: { search: "", stage: "all", status: "all", showMoods: false, showSide: true },
+  shows: { search: "", stage: "all", status: "all", showMoods: false, showSide: true },
+  docs:  { search: "", stage: "all", status: "all", showMoods: false, showSide: true }
 };
 let pendingImportData = null;
 
@@ -1102,8 +1282,16 @@ function getOrderedModules() {
 function addTombstone(id) {
   if (!id) return;
   if (!Array.isArray(state.tombstones)) state.tombstones = [];
+  if (!state.tombstoneTs) state.tombstoneTs = {};
+  state.tombstoneTs[id] = Date.now();
   if (!state.tombstones.includes(id)) state.tombstones.push(id);
   if (state.tombstones.length > 250) state.tombstones = state.tombstones.slice(-250);
+}
+function clearTombstone(id) {
+  if (!id) return;
+  if (Array.isArray(state.tombstones)) state.tombstones = state.tombstones.filter(x => x !== id);
+  if (!state.restoredAt) state.restoredAt = {};
+  state.restoredAt[id] = Date.now();
 }
 
 function saveState(triggerCloudPush = true) {
@@ -1204,17 +1392,29 @@ async function decryptStateEnvelope(rawText, passphrase) {
   }
 }
 
+function renderSyncStatusDetail() {
+  const el = document.getElementById("sync-status-detail");
+  if (!el) return;
+  const lastStr = syncCfg.lastSyncedAt ? new Date(syncCfg.lastSyncedAt).toLocaleString() : "从未";
+  const st = syncRuntime.status || "off";
+  const msg = syncRuntime.msg ? ` ｜ ${syncRuntime.msg}` : "";
+  el.textContent = `上次同步：${lastStr}${msg}`;
+  el.style.color = st === "err" ? "var(--danger, #d93025)" : (st === "synced" ? "var(--ok, #188038)" : "var(--text-muted)");
+}
+
 function setSyncStatus(status, msg = "") {
   syncRuntime = { status, msg };
   const dot = document.getElementById("sync-dot");
   const lbl = document.getElementById("sync-label");
-  if (!dot || !lbl) return;
-  dot.className = "sync-dot";
-  if (status === "synced") { dot.classList.add("ok"); lbl.textContent = "已同步"; }
-  else if (status === "syncing") { dot.classList.add("pending"); lbl.textContent = "同步中"; }
-  else if (status === "pending") { dot.classList.add("pending"); lbl.textContent = "待同步"; }
-  else if (status === "err") { dot.classList.add("err"); lbl.textContent = "同步异常"; }
-  else { lbl.textContent = "未同步"; }
+  if (dot && lbl) {
+    dot.className = "sync-dot";
+    if (status === "synced") { dot.classList.add("ok"); lbl.textContent = "已同步"; }
+    else if (status === "syncing") { dot.classList.add("pending"); lbl.textContent = "同步中"; }
+    else if (status === "pending") { dot.classList.add("pending"); lbl.textContent = "待同步"; }
+    else if (status === "err") { dot.classList.add("err"); lbl.textContent = "同步异常"; }
+    else { lbl.textContent = "未同步"; }
+  }
+  renderSyncStatusDetail();
 }
 
 function saveSyncConfigToStorage() {
@@ -1228,6 +1428,8 @@ function getSyncStatePayload(src) {
     version: src.version,
     listVersion: 2,
     tombstones: src.tombstones || [],
+    tombstoneTs: src.tombstoneTs || {},
+    restoredAt: src.restoredAt || {},
     settings: {
       moduleOrder: src.settings.moduleOrder,
       moduleOrderUpdatedAt: src.settings.moduleOrderUpdatedAt || 0,
@@ -1242,13 +1444,21 @@ function getSyncStatePayload(src) {
     booksOrderUpdatedAt: src.booksOrderUpdatedAt || 0,
     shows: src.shows,
     showsOrderUpdatedAt: src.showsOrderUpdatedAt || 0,
+    docs: src.docs,
+    docsOrderUpdatedAt: src.docsOrderUpdatedAt || 0,
     days: src.days
   };
 }
 
 function mergeStates(local, remote) {
   if (!remote || typeof remote !== "object") return local;
-  const tombSet = new Set([...(local.tombstones || []), ...(remote.tombstones || [])]);
+  const mergedTombTs = { ...(local.tombstoneTs || {}) };
+  Object.entries(remote.tombstoneTs || {}).forEach(([k, v]) => { mergedTombTs[k] = Math.max(mergedTombTs[k] || 0, Number(v) || 0); });
+  const mergedRestoredAt = { ...(local.restoredAt || {}) };
+  Object.entries(remote.restoredAt || {}).forEach(([k, v]) => { mergedRestoredAt[k] = Math.max(mergedRestoredAt[k] || 0, Number(v) || 0); });
+  const rawTombs = new Set([...(local.tombstones || []), ...(remote.tombstones || [])]);
+  const tombSet = new Set();
+  rawTombs.forEach(id => { if ((mergedRestoredAt[id] || 0) <= (mergedTombTs[id] || 0)) tombSet.add(id); });
   const mergedTomb = [...tombSet].slice(-250);
 
   const mergeById = (arrA = [], arrB = []) => {
@@ -1304,6 +1514,8 @@ function mergeStates(local, remote) {
     return res;
   };
 
+  const mergedDocs = mergeMedia(local.docs || [], local.docsOrderUpdatedAt || 0, remote.docs || [], remote.docsOrderUpdatedAt || 0);
+
   const rSet = remote.settings || {};
   const lSet = local.settings;
   const modOrder = (rSet.moduleOrderUpdatedAt || 0) > (lSet.moduleOrderUpdatedAt || 0) && Array.isArray(rSet.moduleOrder)
@@ -1314,6 +1526,8 @@ function mergeStates(local, remote) {
   return {
     ...local,
     tombstones: mergedTomb,
+    tombstoneTs: mergedTombTs,
+    restoredAt: mergedRestoredAt,
     settings: {
       ...lSet,
       moduleOrder: modOrder,
@@ -1329,63 +1543,159 @@ function mergeStates(local, remote) {
     booksOrderUpdatedAt: Math.max(local.booksOrderUpdatedAt || 0, remote.booksOrderUpdatedAt || 0),
     shows: mergeMedia(local.shows, local.showsOrderUpdatedAt, remote.shows, remote.showsOrderUpdatedAt),
     showsOrderUpdatedAt: Math.max(local.showsOrderUpdatedAt || 0, remote.showsOrderUpdatedAt || 0),
+    docs: mergedDocs.length ? mergedDocs : hydrateDocs(),
+    docsOrderUpdatedAt: Math.max(local.docsOrderUpdatedAt || 0, remote.docsOrderUpdatedAt || 0),
     days: mergedDays
   };
 }
 
+function cleanSyncIdentifier(str) {
+  return String(str || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+}
+
+function hasOnlyAsciiPrintable(str) {
+  return /^[\x21-\x7E]+$/.test(str);
+}
+
+function encodeSyncPath(pathStr) {
+  return String(pathStr || "data.json").split("/").filter(Boolean).map(encodeURIComponent).join("/") || "data.json";
+}
+
+function explainSyncError(err) {
+  const raw = String(err && err.message ? err.message : (err || "未知错误"));
+  if (err && err.isFriendly) return raw;
+  if (err && err.name === "AbortError") {
+    return "连接 GitHub 超时（12秒）：国内手机网络访问 api.github.com 常被拦截或极慢，可切换 Wi-Fi 或开启代理后再试";
+  }
+  if (/Failed to fetch|Load failed|NetworkError|network connection was lost|cannot parse response/i.test(raw)) {
+    return "无法连接 GitHub API：请检查手机网络或代理（国内蜂窝网络常屏蔽 api.github.com）";
+  }
+  if (/Headers|invalid character|ISO-8859-1/i.test(raw)) {
+    return "Token 或仓库信息包含非法字符/换行，请清空输入框后重新粘贴";
+  }
+  if (/subtle|crypto|secure/i.test(raw)) {
+    return "当前浏览器上下文不支持加密接口（请确保使用 HTTPS 链接并在 Safari 打开）";
+  }
+  return raw;
+}
+
+function formatGitHubHttpError(actionLabel, status, rawText) {
+  let msg = rawText || "";
+  try {
+    const parsed = JSON.parse(rawText);
+    if (parsed && parsed.message) msg = parsed.message;
+  } catch (e) {}
+  msg = String(msg).slice(0, 140);
+  let hint = "";
+  if (status === 401) hint = "（Token 无效或已过期，请检查或重新生成）";
+  else if (status === 403) hint = "（Token 权限不足或被限流：请确认已勾选该私有仓库的 Contents 读写权限）";
+  else if (status === 404) hint = "（未找到该仓库或分支，或 Token 未授权访问该私有仓库）";
+  else if (status === 422) hint = "（分支名可能不正确或区分大小写，通常为小写 main）";
+  const err = new Error(`${actionLabel} (${status}): ${msg}${hint}`);
+  err.isFriendly = true;
+  err.httpStatus = status;
+  err.apiMessage = msg;
+  return err;
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
+  if (typeof AbortController === "undefined") return fetch(url, options);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function ghFetchRemote() {
   const { owner, repo, branch, path, token, passphrase } = syncCfg;
-  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
-  const res = await fetch(url, {
-    method: "GET",
-    cache: "no-store",
-    headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
-  });
+  const cleanOwner = cleanSyncIdentifier(owner);
+  const cleanRepo = cleanSyncIdentifier(repo);
+  const cleanBranch = cleanSyncIdentifier(branch) || "main";
+  const cleanToken = cleanSyncIdentifier(token);
+  const url = `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}/contents/${encodeSyncPath(path)}?ref=${encodeURIComponent(cleanBranch)}&_t=${Date.now()}`;
+  let res;
+  try {
+    res = await fetchWithTimeout(url, {
+      method: "GET",
+      cache: "no-store",
+      headers: { "Authorization": `Bearer ${cleanToken}`, "Accept": "application/vnd.github+json" }
+    });
+  } catch (e) {
+    throw new Error(explainSyncError(e));
+  }
   if (res.status === 404) return { exists: false, sha: null, remoteState: null };
   if (!res.ok) {
     const txt = await res.text();
-    throw new Error(`GitHub 拉取失败 (${res.status}): ${txt.slice(0, 120)}`);
+    throw formatGitHubHttpError("GitHub 拉取失败", res.status, txt);
   }
   const data = await res.json();
-  const rawStr = base64ToUtf8(data.content || "");
+  let b64 = data.content || "";
+  if (!b64 && Number(data.size) > 0 && data.git_url) {
+    const blobRes = await fetchWithTimeout(data.git_url, {
+      method: "GET",
+      cache: "no-store",
+      headers: { "Authorization": `Bearer ${cleanToken}`, "Accept": "application/vnd.github+json" }
+    });
+    if (blobRes.ok) {
+      const blobData = await blobRes.json();
+      b64 = blobData.content || "";
+    }
+  }
+  const rawStr = base64ToUtf8(b64);
+  if (!rawStr.trim() && Number(data.size) > 0) {
+    throw new Error("云端数据读取不完整，已中止覆盖以保护云端记录");
+  }
   const remoteState = rawStr.trim() ? await decryptStateEnvelope(rawStr, passphrase) : null;
   return { exists: true, sha: data.sha, remoteState };
 }
 
 async function ghPutRemote(payloadObj, sha) {
   const { owner, repo, branch, path, token, passphrase } = syncCfg;
+  const cleanOwner = cleanSyncIdentifier(owner);
+  const cleanRepo = cleanSyncIdentifier(repo);
+  const cleanBranch = cleanSyncIdentifier(branch) || "main";
+  const cleanToken = cleanSyncIdentifier(token);
   const encryptedStr = await encryptStateEnvelope(payloadObj, passphrase);
-  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+  const url = `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}/contents/${encodeSyncPath(path)}`;
   const body = {
     message: `sync: ${new Date().toISOString()}`,
     content: utf8ToBase64(encryptedStr),
-    branch
+    branch: cleanBranch
   };
   if (sha) body.sha = sha;
-  const res = await fetch(url, {
-    method: "PUT",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(body)
-  });
-  if (res.status === 409 || res.status === 422) {
-    const err = new Error("SHA_CONFLICT");
-    err.isConflict = true;
-    throw err;
+  let res;
+  try {
+    res = await fetchWithTimeout(url, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${cleanToken}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    throw new Error(explainSyncError(e));
   }
   if (!res.ok) {
     const txt = await res.text();
-    throw new Error(`GitHub 上传失败 (${res.status}): ${txt.slice(0, 120)}`);
+    const formatted = formatGitHubHttpError("GitHub 上传失败", res.status, txt);
+    if (res.status === 409 || (res.status === 422 && /does not match|sha|is at .* but expected/i.test(formatted.apiMessage || ""))) {
+      const err = new Error("SHA_CONFLICT");
+      err.isConflict = true;
+      throw err;
+    }
+    throw formatted;
   }
   const data = await res.json();
   return data.content?.sha || "";
 }
 
 async function syncPullAndMerge(interactive = false) {
-  if (!syncCfg.enabled || !syncCfg.token || !syncCfg.passphrase) return;
+  if (!syncCfg.enabled || !syncCfg.token || !syncCfg.passphrase) return false;
   setSyncStatus("syncing");
   try {
     const { exists, sha, remoteState } = await ghFetchRemote();
@@ -1403,14 +1713,17 @@ async function syncPullAndMerge(interactive = false) {
     saveSyncConfigToStorage();
     setSyncStatus("synced");
     if (interactive) showToast("云端同步完成");
+    return true;
   } catch (e) {
-    setSyncStatus("err", e.message);
-    if (interactive) showToast(e.message);
+    const msg = explainSyncError(e);
+    setSyncStatus("err", msg);
+    if (interactive) showToast(msg);
+    return false;
   }
 }
 
 async function syncPushNow(interactive = false) {
-  if (!syncCfg.enabled || !syncCfg.token || !syncCfg.passphrase) return;
+  if (!syncCfg.enabled || !syncCfg.token || !syncCfg.passphrase) return false;
   setSyncStatus("syncing");
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -1429,7 +1742,7 @@ async function syncPushNow(interactive = false) {
       saveSyncConfigToStorage();
       setSyncStatus("synced");
       if (interactive) showToast("已加密上传到 GitHub");
-      return;
+      return true;
     } catch (e) {
       if (e.isConflict && attempt < 2) {
         try {
@@ -1442,16 +1755,27 @@ async function syncPushNow(interactive = false) {
           }
           continue;
         } catch (inner) {
-          setSyncStatus("err", inner.message);
-          if (interactive) showToast(inner.message);
-          return;
+          const msg = explainSyncError(inner);
+          setSyncStatus("err", msg);
+          if (interactive) showToast(msg);
+          return false;
         }
       }
-      setSyncStatus("err", e.message);
-      if (interactive) showToast(e.message);
-      return;
+      const msg = explainSyncError(e);
+      setSyncStatus("err", msg);
+      if (interactive) showToast(msg);
+      return false;
     }
   }
+  return false;
+}
+
+function toggleSyncSecret(inputId, btn) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  const show = el.type === "password";
+  el.type = show ? "text" : "password";
+  if (btn) btn.textContent = show ? "隐藏" : "显示";
 }
 
 function openSyncModal() {
@@ -1463,33 +1787,145 @@ function openSyncModal() {
   document.getElementById("sync-token").value = syncCfg.token || "";
   document.getElementById("sync-pass").value = syncCfg.passphrase || "";
   document.getElementById("sync-remember").checked = syncCfg.remember !== false;
-  const lastStr = syncCfg.lastSyncedAt ? new Date(syncCfg.lastSyncedAt).toLocaleString() : "从未";
-  document.getElementById("sync-status-detail").textContent = `上次同步：${lastStr}${syncRuntime.msg ? ` ｜ ${syncRuntime.msg}` : ""}`;
+  const pairEl = document.getElementById("sync-pair-input");
+  if (pairEl) pairEl.value = "";
+  const pairHint = document.getElementById("sync-pair-hint");
+  if (pairHint) {
+    pairHint.textContent = "配对码使用你的加密口令加密存储配置，导入时只需再输入一致的加密口令即可自动填好全部字段。";
+    pairHint.style.color = "";
+  }
+  renderSyncStatusDetail();
   openModal("modal-sync");
 }
 
 function readSyncForm() {
-  syncCfg.owner = document.getElementById("sync-owner").value.trim();
-  syncCfg.repo = document.getElementById("sync-repo").value.trim();
-  syncCfg.branch = document.getElementById("sync-branch").value.trim() || "main";
-  syncCfg.path = document.getElementById("sync-path").value.trim() || "data.json";
-  syncCfg.token = document.getElementById("sync-token").value.trim();
-  syncCfg.passphrase = document.getElementById("sync-pass").value;
-  syncCfg.remember = document.getElementById("sync-remember").checked;
-  if (!syncCfg.owner || !syncCfg.repo || !syncCfg.token || !syncCfg.passphrase) {
+  const owner = cleanSyncIdentifier(document.getElementById("sync-owner").value);
+  const repo = cleanSyncIdentifier(document.getElementById("sync-repo").value);
+  const branch = cleanSyncIdentifier(document.getElementById("sync-branch").value) || "main";
+  const path = cleanSyncIdentifier(document.getElementById("sync-path").value) || "data.json";
+  const token = cleanSyncIdentifier(document.getElementById("sync-token").value);
+  const passphrase = document.getElementById("sync-pass").value;
+  const remember = document.getElementById("sync-remember").checked;
+  document.getElementById("sync-owner").value = owner;
+  document.getElementById("sync-repo").value = repo;
+  document.getElementById("sync-branch").value = branch;
+  document.getElementById("sync-path").value = path;
+  document.getElementById("sync-token").value = token;
+  if (!owner || !repo || !token || !passphrase) {
     showToast("请完整填写用户名、仓库名、Token 和加密口令");
     return false;
   }
+  if (!hasOnlyAsciiPrintable(token) || !hasOnlyAsciiPrintable(owner) || !hasOnlyAsciiPrintable(repo)) {
+    showToast("用户名、仓库名或 Token 含非英文/非法字符，请重新检查粘贴");
+    return false;
+  }
+  syncCfg.owner = owner;
+  syncCfg.repo = repo;
+  syncCfg.branch = branch;
+  syncCfg.path = path;
+  syncCfg.token = token;
+  syncCfg.passphrase = passphrase;
+  syncCfg.remember = remember;
   syncCfg.enabled = true;
   saveSyncConfigToStorage();
   return true;
 }
 
+async function copySyncPairingCode() {
+  if (!readSyncForm()) return;
+  const hint = document.getElementById("sync-pair-hint");
+  const pairInput = document.getElementById("sync-pair-input");
+  try {
+    const payload = {
+      type: "grad_sync_pair_v1",
+      owner: syncCfg.owner,
+      repo: syncCfg.repo,
+      branch: syncCfg.branch,
+      path: syncCfg.path,
+      token: syncCfg.token
+    };
+    const encJson = await encryptStateEnvelope(payload, syncCfg.passphrase);
+    const code = "GRADPAIR:" + utf8ToBase64(encJson);
+    if (pairInput) pairInput.value = code;
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(code);
+        copied = true;
+      } catch (e) {}
+    }
+    if (hint) {
+      hint.style.color = "var(--ok, #188038)";
+      hint.textContent = copied
+        ? "配对码已复制到剪贴板！发到手机后粘贴并输入加密口令点「导入配对码」即可。"
+        : "配对码已生成并填入上方输入框！请全选复制发到手机。";
+    }
+    showToast(copied ? "配对码已复制" : "配对码已生成，请从输入框复制");
+  } catch (e) {
+    showToast("生成配对码失败：" + explainSyncError(e));
+  }
+}
+
+async function applySyncPairingCode() {
+  const raw = cleanSyncIdentifier(document.getElementById("sync-pair-input").value);
+  const passphrase = document.getElementById("sync-pass").value;
+  const hint = document.getElementById("sync-pair-hint");
+  if (!raw || !raw.startsWith("GRADPAIR:")) {
+    showToast("请先粘贴以 GRADPAIR: 开头的完整配对码");
+    return;
+  }
+  if (!passphrase) {
+    showToast("请先填写与 Mac 一致的「端到端加密口令」，再点导入");
+    document.getElementById("sync-pass").focus();
+    return;
+  }
+  try {
+    const jsonStr = base64ToUtf8(raw.slice("GRADPAIR:".length));
+    const parsed = await decryptStateEnvelope(jsonStr, passphrase);
+    if (!parsed || parsed.type !== "grad_sync_pair_v1" || !parsed.token) {
+      throw new Error("配对码格式无效或已损坏");
+    }
+    document.getElementById("sync-owner").value = parsed.owner || "";
+    document.getElementById("sync-repo").value = parsed.repo || "";
+    document.getElementById("sync-branch").value = parsed.branch || "main";
+    document.getElementById("sync-path").value = parsed.path || "data.json";
+    document.getElementById("sync-token").value = parsed.token || "";
+    document.getElementById("sync-pair-input").value = "";
+    if (hint) {
+      hint.style.color = "var(--ok, #188038)";
+      hint.textContent = "配对码解析成功，正在连接 GitHub 同步...";
+    }
+    await saveAndSyncNow();
+  } catch (e) {
+    const msg = explainSyncError(e);
+    if (hint) {
+      hint.style.color = "var(--danger, #d93025)";
+      hint.textContent = "导入失败：" + msg;
+    }
+    showToast(msg);
+  }
+}
+
 async function saveAndSyncNow() {
   if (!readSyncForm()) return;
-  closeModal("modal-sync");
-  await syncPullAndMerge(true);
-  await syncPushNow(false);
+  const btn = document.getElementById("sync-save-btn");
+  if (btn) { btn.disabled = true; btn.textContent = "同步中..."; }
+  try {
+    const pulled = await syncPullAndMerge(false);
+    if (!pulled) {
+      showToast(syncRuntime.msg || "同步失败，请查看弹窗下方错误详情");
+      return;
+    }
+    const pushed = await syncPushNow(false);
+    if (!pushed) {
+      showToast(syncRuntime.msg || "上传失败，请查看弹窗下方错误详情");
+      return;
+    }
+    closeModal("modal-sync");
+    showToast("配置已保存并完成云端同步");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "保存并智能同步"; }
+  }
 }
 
 async function manualForcePull() {
@@ -1499,7 +1935,7 @@ async function manualForcePull() {
   try {
     const { exists, sha, remoteState } = await ghFetchRemote();
     if (!exists || !remoteState) { showToast("云端暂无数据文件"); setSyncStatus("pending"); return; }
-    state = { ...defaultState(), ...remoteState, timer: state.timer, settings: { ...defaultState().settings, ...state.settings, ...(remoteState.settings || {}) } };
+    state = { ...defaultState(), ...remoteState, docs: (Array.isArray(remoteState.docs) && remoteState.docs.length) ? remoteState.docs : hydrateDocs(), timer: state.timer, settings: { ...defaultState().settings, ...state.settings, ...(remoteState.settings || {}) } };
     syncCfg.lastRemoteSha = sha;
     syncCfg.lastSyncedAt = Date.now();
     saveSyncConfigToStorage();
@@ -1508,18 +1944,19 @@ async function manualForcePull() {
     setSyncStatus("synced");
     closeModal("modal-sync");
     showToast("已用云端覆盖本机");
-  } catch (e) { setSyncStatus("err", e.message); showToast(e.message); }
+  } catch (e) { const msg = explainSyncError(e); setSyncStatus("err", msg); showToast(msg); }
 }
 
 async function manualForcePush() {
   if (!readSyncForm()) return;
   if (!confirm("确定用本机当前数据覆盖云端吗？")) return;
   try {
+    setSyncStatus("syncing");
     const check = await ghFetchRemote();
     syncCfg.lastRemoteSha = check.sha;
-    await syncPushNow(true);
-    closeModal("modal-sync");
-  } catch (e) { setSyncStatus("err", e.message); showToast(e.message); }
+    const ok = await syncPushNow(true);
+    if (ok) closeModal("modal-sync");
+  } catch (e) { const msg = explainSyncError(e); setSyncStatus("err", msg); showToast(msg); }
 }
 
 function clearSyncConfig() {
@@ -1582,7 +2019,7 @@ function getModName(id) { return DEFAULT_MODULES[id]?.name || id; }
 function getLinkLabel(cat, linkId) {
   if (!linkId) return "";
   if (cat === "reading") return state.books.find(b => b.id === linkId)?.title || "";
-  if (cat === "watching") return state.shows.find(s => s.id === linkId)?.title || "";
+  if (cat === "watching") return state.shows.find(s => s.id === linkId)?.title || (state.docs || []).find(d => d.id === linkId)?.title || "";
   return state.plans.find(p => p.id === linkId)?.name || "";
 }
 function getDayModuleTotals(day) {
@@ -1611,8 +2048,9 @@ function onDropSort(e, kind, targetIdx) {
   else if (kind === "paper") moveArrayItem(state.papers, fromIdx, targetIdx);
   else if (kind === "codeTask") moveArrayItem(state.codeTasks, fromIdx, targetIdx);
   else if (kind === "writingSec") moveArrayItem(state.writingSections, fromIdx, targetIdx);
-  else if (kind === "reading") { moveArrayItem(state.books, fromIdx, targetIdx); state.booksOrderUpdatedAt = Date.now(); }
-  else if (kind === "watching") { moveArrayItem(state.shows, fromIdx, targetIdx); state.showsOrderUpdatedAt = Date.now(); }
+  else if (kind === "books" || kind === "reading") { moveArrayItem(state.books, fromIdx, targetIdx); state.booksOrderUpdatedAt = Date.now(); }
+  else if (kind === "shows" || kind === "watching") { moveArrayItem(state.shows, fromIdx, targetIdx); state.showsOrderUpdatedAt = Date.now(); }
+  else if (kind === "docs") { moveArrayItem(state.docs, fromIdx, targetIdx); state.docsOrderUpdatedAt = Date.now(); }
   else if (kind === "modOrder") { moveArrayItem(state.settings.moduleOrder, fromIdx, targetIdx); state.settings.moduleOrderUpdatedAt = Date.now(); renderNavTabs(); renderTimerCategoryOptions(); renderColumnModal(); }
   else if (kind === "panelOrder") { moveArrayItem(state.settings.homePanelOrder, fromIdx, targetIdx); state.settings.homePanelOrderUpdatedAt = Date.now(); renderColumnModal(); }
   saveState(true); renderCurrentPage();
@@ -1727,12 +2165,14 @@ function renderTimerUI() {
 function populateTimerLinks() {
   const cat = state.timer.category, sel = document.getElementById("timer-link");
   let opts = `<option value="">-- 不关联具体项 --</option>`;
-  if (cat === "reading" || cat === "watching") {
-    const list = cat === "reading" ? state.books : state.shows;
+  const addGroups = (label, list) => {
     const active = list.filter(x => x.status === "active"), nextUp = list.filter(x => x.status === "todo").slice(0, 5);
-    if (active.length) { opts += `<optgroup label="正在推进">`; active.forEach(x => opts += `<option value="${x.id}">${escHtml(x.title)}</option>`); opts += `</optgroup>`; }
-    if (nextUp.length) { opts += `<optgroup label="顺位靠前">`; nextUp.forEach(x => opts += `<option value="${x.id}">${escHtml(x.title)}</option>`); opts += `</optgroup>`; }
-  } else if (["literature", "coding", "writing"].includes(cat) && state.plans.length) {
+    if (active.length) { opts += `<optgroup label="${label} · 正在推进">`; active.forEach(x => opts += `<option value="${x.id}">${escHtml(x.title)}</option>`); opts += `</optgroup>`; }
+    if (nextUp.length) { opts += `<optgroup label="${label} · 顺位靠前">`; nextUp.forEach(x => opts += `<option value="${x.id}">${escHtml(x.title)}</option>`); opts += `</optgroup>`; }
+  };
+  if (cat === "reading") addGroups("读书", state.books);
+  else if (cat === "watching") { addGroups("影视主单", state.shows); addGroups("刘琮纪录片", state.docs || []); }
+  else if (["literature", "coding", "writing"].includes(cat) && state.plans.length) {
     opts += `<optgroup label="关联长期规划">`; state.plans.forEach(p => opts += `<option value="${p.id}">${escHtml(p.name)}</option>`); opts += `</optgroup>`;
   }
   sel.innerHTML = opts; sel.value = state.timer.linkId || "";
@@ -1890,12 +2330,15 @@ function renderHomeModulesSummary(day) {
         ? list.map(s => `<div class="muted" style="margin-top:3px;">• <strong>${fmtMins(s.mins)}</strong>${s.subType ? ` [${escHtml(s.subType)}]` : ""}${s.titleOrTarget ? ` ${escHtml(s.titleOrTarget)}` : ""}${s.note ? `：${escHtml(s.note)}` : ""}</div>`).join("")
         : `<div class="muted" style="margin-top:3px;">今日暂无记录</div>`;
     } else if (mod.id === "watching" || mod.id === "reading") {
-      const isBook = mod.id === "reading", list = isBook ? state.books : state.shows;
-      const doneCnt = list.filter(x => x.status === "done").length;
-      const activeIdx = list.findIndex(x => x.status === "active"), active = list.filter(x => x.status === "active");
-      const nextTodo = list.find((x, i) => x.status === "todo" && (activeIdx === -1 || i > activeIdx));
-      const activeTxt = active.length ? active.map(x => `#${String(list.indexOf(x) + 1).padStart(isBook ? 3 : 2, "0")} ${escHtml(x.title)}（${escHtml(x.progress || "在推进")} ${x.pct || 0}%）`).join("；") : "暂未设置";
-      body = `<div class="muted" style="margin-top:3px;">• 进度：${doneCnt}/${list.length} ｜ 当前：${activeTxt}</div><div class="muted">• 下一顺位：${nextTodo ? escHtml(nextTodo.title) : "全部完成"}${totals[mod.id] ? ` ｜ 今日 ${fmtMins(totals[mod.id])}` : ""}</div>`;
+      const isBook = mod.id === "reading";
+      const lines = (isBook ? [["读书", state.books, 3]] : [["影视主单", state.shows, 2], ["刘琮纪录片", state.docs || [], 3]]).map(([label, list, pad]) => {
+        const doneCnt = list.filter(x => x.status === "done").length;
+        const activeIdx = list.findIndex(x => x.status === "active"), active = list.filter(x => x.status === "active");
+        const nextTodo = list.find((x, i) => x.status === "todo" && (activeIdx === -1 || i > activeIdx));
+        const activeTxt = active.length ? active.map(x => `#${String(list.indexOf(x) + 1).padStart(pad, "0")} ${escHtml(x.title)}（${escHtml(x.progress || "在推进")} ${x.pct || 0}%）`).join("；") : "暂未设置";
+        return `<div class="muted" style="margin-top:3px;">• ${label} ${doneCnt}/${list.length} ｜ 当前：${activeTxt} ｜ 下一：${nextTodo ? escHtml(nextTodo.title) : "全部完成"}</div>`;
+      }).join("");
+      body = lines + (totals[mod.id] ? `<div class="muted">• 今日 ${fmtMins(totals[mod.id])}</div>` : "");
     } else if (mod.id === "sleep") {
       const s = day.sleep;
       body = (s.hours || s.bed || s.wake) ? `<div class="muted" style="margin-top:3px;">• ${s.bed || "?"} ~ ${s.wake || "?"}（${s.hours || "?"}h${s.napMins ? ` + 午休${s.napMins}m` : ""}）${s.quality ? `｜${s.quality}` : ""}</div>` : `<div class="muted" style="margin-top:3px;">今日暂未记录睡眠</div>`;
@@ -2273,17 +2716,38 @@ function deleteWritingSec(id) { addTombstone(id); state.writingSections = state.
 /* ==========================================================================
    10. UNIFIED SEQUENTIAL PROGRESS: 追剧 & 读书
    ========================================================================== */
+function getMediaList(lt) { return lt === "books" ? state.books : (lt === "docs" ? state.docs : state.shows); }
+function getMediaStages(lt) { return lt === "books" ? BOOK_STAGES : (lt === "docs" ? DOC_STAGES : SHOW_STAGES); }
+function getMediaRaw(lt) { return lt === "books" ? RAW_BOOKS : (lt === "docs" ? RAW_DOCS : RAW_SHOWS); }
+function getSessionCatForList(lt) { return lt === "books" ? "reading" : "watching"; }
+function getMediaListType(modId) { return modId === "reading" ? "books" : watchingSubList; }
+function touchMediaOrderTs(lt) {
+  const now = Date.now();
+  if (lt === "books") state.booksOrderUpdatedAt = now;
+  else if (lt === "docs") state.docsOrderUpdatedAt = now;
+  else state.showsOrderUpdatedAt = now;
+}
+function stageShortName(name) { return String(name || "").split("｜")[0].replace(/\s*\(\d+\)\s*$/, ""); }
+function setWatchingSubList(sub) { watchingSubList = sub === "docs" ? "docs" : "shows"; renderCurrentPage(); }
+
 function renderMediaPage(modId) {
-  const isBook = modId === "reading", items = isBook ? state.books : state.shows, stages = isBook ? BOOK_STAGES : SHOW_STAGES;
-  const moods = isBook ? READING_MOODS : WATCHING_MOODS, ui = mediaUiState[modId], pad = isBook ? 3 : 2;
-  const day = ensureDay(currentDate), sessions = (day.sessions || []).filter(s => s.category === modId), todayMins = sessions.reduce((a, b) => a + b.mins, 0);
+  const lt = getMediaListType(modId);
+  const isBook = lt === "books", isDoc = lt === "docs";
+  const items = getMediaList(lt), stages = getMediaStages(lt);
+  const moods = isBook ? READING_MOODS : (isDoc ? DOC_NOTES : WATCHING_MOODS);
+  const ui = mediaUiState[lt], pad = lt === "shows" ? 2 : 3;
+  const noun = isBook ? "本" : "部", verb = isBook ? "读" : "看";
+  const listTitle = isBook ? "读书" : (isDoc ? "刘琮配音纪录片" : "追剧");
+  const dotColor = isBook ? "#3b8286" : (isDoc ? "#2b7a78" : "#c27d38");
+  const sessCat = getSessionCatForList(lt);
+  const day = ensureDay(currentDate), sessions = (day.sessions || []).filter(s => s.category === sessCat), todayMins = sessions.reduce((a, b) => a + b.mins, 0);
   const doneCount = items.filter(x => x.status === "done").length, overallPct = items.length ? Math.round(doneCount / items.length * 100) : 0;
 
   const stageStatsHtml = stages.map((stName, idx) => {
     const stItems = items.filter(x => x.stageIdx === idx), stDone = stItems.filter(x => x.status === "done").length, isSel = String(ui.stage) === String(idx);
     return `
-      <button class="stage-pill ${isSel ? "active" : ""}" onclick="setMediaStageFilter('${modId}', '${isSel ? "all" : idx}')">
-        <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; font-weight:600;"><span>${escHtml(stName.split("｜")[0])}</span><span class="muted">${stDone}/${stItems.length}</span></div>
+      <button class="stage-pill ${isSel ? "active" : ""}" onclick="setMediaStageFilter('${lt}', '${isSel ? "all" : idx}')">
+        <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; font-weight:600;"><span>${escHtml(stageShortName(stName))}</span><span class="muted">${stDone}/${stItems.length}</span></div>
         <div class="progress-bar-wrap" style="width:100%; margin:2px 0 0;"><div class="progress-bar-fill" style="width:${stItems.length ? Math.round(stDone / stItems.length * 100) : 0}%"></div></div>
       </button>
     `;
@@ -2299,22 +2763,22 @@ function renderMediaPage(modId) {
           <div class="active-media-card">
             <div class="media-title-row">
               <span><span class="seq-num">#${seq}</span>${escHtml(item.title)}</span>
-              <div style="display:flex; gap:4px;"><button class="sm" onclick="startQuickTimerFor('${modId}', '${item.id}')">▶ 计时</button><button class="sm" onclick="openMediaModal('${modId}', '${item.id}')">详情</button></div>
+              <div style="display:flex; gap:4px;"><button class="sm" onclick="startQuickTimerFor('${sessCat}', '${item.id}')">▶ 计时</button><button class="sm" onclick="openMediaModal('${lt}', '${item.id}')">详情</button></div>
             </div>
-            <div class="muted" style="margin-top:3px;">${escHtml(item.cat)} · ${escHtml(item.meta)}</div>
+            <div class="muted" style="margin-top:3px;">${escHtml(stageShortName(item.cat))} · ${escHtml(item.meta)}${item.note ? " · " + escHtml(item.note) : ""}</div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px;">
-              <input type="text" value="${escHtml(item.progress || "")}" placeholder="${isBook ? "进度（第4章 / P120）" : "进度（S01E08）"}"
-                onchange="updateMediaInline('${modId}','${item.id}','progress',this.value)" style="flex:1; min-width:130px; padding:4px 7px;" />
+              <input type="text" value="${escHtml(item.progress || "")}" placeholder="${isBook ? "进度（第4章 / P120）" : (isDoc ? "进度（第3集 / 全季）" : "进度（S01E08）")}"
+                onchange="updateMediaInline('${lt}','${item.id}','progress',this.value)" style="flex:1; min-width:130px; padding:4px 7px;" />
               <input type="number" min="0" max="100" value="${item.pct || 0}"
-                onchange="updateMediaInline('${modId}','${item.id}','pct',Number(this.value))" style="width:68px; padding:4px 6px;" />
+                onchange="updateMediaInline('${lt}','${item.id}','pct',Number(this.value))" style="width:68px; padding:4px 6px;" />
               <span class="muted">%</span>
             </div>
             <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${item.pct || 0}%"></div></div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
-              <button class="sm" onclick="quickLogMedia('${modId}', '${item.id}', 30)">+30m</button>
-              <button class="sm" onclick="quickLogMedia('${modId}', '${item.id}', 60)">+1h</button>
-              <button class="sm" onclick="bumpMediaPct('${modId}', '${item.id}', 10)">+10%</button>
-              <button class="sm primary" onclick="completeAndAdvanceMedia('${modId}', '${item.id}')">✓ 已${isBook ? "读完" : "看完"}，递进下一${isBook ? "本" : "部"}</button>
+              <button class="sm" onclick="quickLogMedia('${lt}', '${item.id}', 30)">+30m</button>
+              <button class="sm" onclick="quickLogMedia('${lt}', '${item.id}', 60)">+1h</button>
+              <button class="sm" onclick="bumpMediaPct('${lt}', '${item.id}', 10)">+10%</button>
+              <button class="sm primary" onclick="completeAndAdvanceMedia('${lt}', '${item.id}')">✓ 已${isBook ? "读完" : "看完"}，递进下一${noun}</button>
             </div>
           </div>
         `;
@@ -2323,7 +2787,7 @@ function renderMediaPage(modId) {
   const relayHtml = nextRelays.length ? nextRelays.map(({ item, idx }) => `
     <div class="session-row" style="padding:6px 8px;">
       <div class="session-info"><span class="seq-num">#${String(idx + 1).padStart(pad, "0")}</span><strong>${escHtml(item.title)}</strong><span class="muted">${escHtml(item.note || item.meta)}</span></div>
-      <div class="row-actions"><button class="sm" onclick="setMediaStatus('${modId}','${item.id}','active')">设为当前</button></div>
+      <div class="row-actions"><button class="sm" onclick="setMediaStatus('${lt}','${item.id}','active')">设为当前</button></div>
     </div>
   `).join("") : `<div class="muted">当前顺位之后暂无未开始条目</div>`;
 
@@ -2341,8 +2805,8 @@ function renderMediaPage(modId) {
     <div class="col-stack">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">当前推进焦点 · ${isBook ? "读书" : "追剧"}</div>
-          <div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">今日 ${fmtMins(todayMins)}</span><button class="sm" onclick="toggleMediaSide('${modId}')">${ui.showSide ? "收起总表" : "展开总表"}</button></div>
+          <div class="card-title">当前推进焦点 · ${listTitle}</div>
+          <div style="display:flex; gap:6px; align-items:center;"><span class="card-meta">今日 ${fmtMins(todayMins)}</span><button class="sm" onclick="toggleMediaSide('${lt}')">${ui.showSide ? "收起总表" : "展开总表"}</button></div>
         </div>
         ${activeHtml}
         <div class="divider"></div>
@@ -2350,7 +2814,7 @@ function renderMediaPage(modId) {
         <div class="session-list" style="margin-top:4px;">${relayHtml}</div>
         ${sessions.length ? `<div class="divider"></div><div class="muted">今日记录明细</div><div class="session-list">${sessions.map(s => `<div class="session-row"><div class="session-info"><strong>${fmtMins(s.mins)}</strong>${s.linkLabel ? `<span class="tag-chip">${escHtml(s.linkLabel)}</span>` : ""}<span>${escHtml(s.note)}</span></div><button class="xs ghost" onclick="deleteSession('${currentDate}','${s.id}')">✕</button></div>`).join("")}</div>` : ""}
       </div>
-      ${renderHistorySessionsSummary(modId, isBook ? "读书" : "追剧")}
+      ${renderHistorySessionsSummary(sessCat, isBook ? "读书" : "追剧")}
     </div>
   `;
 
@@ -2358,21 +2822,22 @@ function renderMediaPage(modId) {
     <div class="col-stack">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">统一递进总进度表（共 ${items.length} ${isBook ? "本" : "部"}）</div>
+          <div class="card-title">${isDoc ? "纪录片独立递进总表" : "统一递进总进度表"}（共 ${items.length} ${noun}）</div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="sm ghost" onclick="toggleMoodBox('${modId}')">${ui.showMoods ? "收起速选" : "💡 换胃口"}</button>
-            <button class="sm ghost" onclick="resetMediaOrder('${modId}')">恢复原序</button>
-            <button class="sm" onclick="openNewMediaModal('${modId}')">+ 新增</button>
+            <button class="sm ghost" onclick="toggleMoodBox('${lt}')">${ui.showMoods ? "收起" : (isDoc ? "💡 清单说明" : "💡 换胃口")}</button>
+            ${getMissingBuiltInMedia(lt).length ? `<button class="sm primary" onclick="restoreMissingMedia('${lt}')">↺ 恢复误删 (${getMissingBuiltInMedia(lt).length})</button>` : ""}
+            <button class="sm ghost" onclick="resetMediaOrder('${lt}')">恢复原序</button>
+            <button class="sm" onclick="openNewMediaModal('${lt}')">+ 新增</button>
           </div>
         </div>
         ${ui.showMoods ? `<div class="mood-box" style="margin-bottom:10px;">${moods.map(m => `<div><strong>${escHtml(m.label)}：</strong>${escHtml(m.items)}</div>`).join("")}</div>` : ""}
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <input type="text" placeholder="搜索名称 / 作者 / 说明..." value="${escHtml(ui.search)}" oninput="updateMediaSearch('${modId}', this.value)" style="flex:1; min-width:130px;" />
-          <select onchange="setMediaStageFilter('${modId}', this.value)" style="max-width:190px;">
-            <option value="all">全部六阶段 (${items.length})</option>
+          <input type="text" placeholder="搜索名称 / 平台 / 说明..." value="${escHtml(ui.search)}" oninput="updateMediaSearch('${lt}', this.value)" style="flex:1; min-width:130px;" />
+          <select onchange="setMediaStageFilter('${lt}', this.value)" style="max-width:190px;">
+            <option value="all">${isDoc ? "全部七组平台" : "全部六阶段"} (${items.length})</option>
             ${stages.map((s, i) => `<option value="${i}" ${String(ui.stage) === String(i) ? "selected" : ""}>${escHtml(s)}</option>`).join("")}
           </select>
-          <select onchange="updateMediaStatusFilter('${modId}', this.value)">
+          <select onchange="updateMediaStatusFilter('${lt}', this.value)">
             <option value="all" ${ui.status === "all" ? "selected" : ""}>全部状态</option>
             <option value="active" ${ui.status === "active" ? "selected" : ""}>正在推进</option>
             <option value="todo" ${ui.status === "todo" ? "selected" : ""}>待推进</option>
@@ -2384,7 +2849,7 @@ function renderMediaPage(modId) {
             const seq = String(idx + 1).padStart(pad, "0"), isAct = it.status === "active", isDone = it.status === "done";
             return `
               <div class="pipeline-item ${isAct ? "is-active" : ""} ${isDone ? "is-done" : ""}"
-                draggable="true" ondragstart="onDragStart(event,'${modId}',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'${modId}',${idx})">
+                draggable="true" ondragstart="onDragStart(event,'${lt}',${idx})" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropSort(event,'${lt}',${idx})">
                 <div class="pipeline-top">
                   <div style="font-size:13px; flex:1; min-width:180px;">
                     ${sortMode ? `<span class="drag-handle">⋮⋮</span>` : ""}
@@ -2392,17 +2857,17 @@ function renderMediaPage(modId) {
                     ${it.meta.includes("✨新增") ? `<span class="badge-new">✨新增</span>` : ""}
                     ${isDone ? `<span class="badge-done">已完成</span>` : ""}
                     ${isAct ? `<span class="tag-chip">正在推进</span>` : ""}
-                    <span class="muted" style="margin-left:4px;">${escHtml(stages[it.stageIdx]?.split("｜")[0] || it.cat)}</span>
+                    <span class="muted" style="margin-left:4px;">${escHtml(stageShortName(stages[it.stageIdx] || it.cat))}</span>
                     <div class="muted" style="margin-top:2px;">
                       ${escHtml(it.meta)}${it.note ? " · " + escHtml(it.note) : ""}
                       ${it.progress || it.pct ? ` ｜ <strong>进度：${escHtml(it.progress || "")} (${it.pct || 0}%)</strong>` : ""}
                     </div>
                   </div>
                   <div class="row-actions">
-                    ${sortMode ? `<button class="xs ghost" onclick="moveMediaItem('${modId}',${idx},-1)">↑</button><button class="xs ghost" onclick="moveMediaItem('${modId}',${idx},1)">↓</button>` : ""}
-                    ${!isAct && !isDone ? `<button class="xs" onclick="setMediaStatus('${modId}','${it.id}','active')">推进</button>` : ""}
-                    <button class="xs ${isDone ? "ghost" : ""}" onclick="setMediaStatus('${modId}','${it.id}','${isDone ? "todo" : "done"}')">${isDone ? "重开" : "✓"}</button>
-                    <button class="xs ghost" onclick="openMediaModal('${modId}','${it.id}')">详情</button>
+                    ${sortMode ? `<button class="xs ghost" onclick="moveMediaItem('${lt}',${idx},-1)">↑</button><button class="xs ghost" onclick="moveMediaItem('${lt}',${idx},1)">↓</button>` : ""}
+                    ${!isAct && !isDone ? `<button class="xs" onclick="setMediaStatus('${lt}','${it.id}','active')">推进</button>` : ""}
+                    <button class="xs ${isDone ? "ghost" : ""}" onclick="setMediaStatus('${lt}','${it.id}','${isDone ? "todo" : "done"}')">${isDone ? "重开" : "✓"}</button>
+                    <button class="xs ghost" onclick="openMediaModal('${lt}','${it.id}')">详情</button>
                   </div>
                 </div>
               </div>
@@ -2414,11 +2879,19 @@ function renderMediaPage(modId) {
     </div>
   `;
 
+  const switcherHtml = modId === "watching" ? `
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <button class="${watchingSubList === "shows" ? "active-pill" : ""}" onclick="setWatchingSubList('shows')">🎬 影视主单 (${state.shows.filter(x => x.status === "done").length}/${state.shows.length})</button>
+      <button class="${watchingSubList === "docs" ? "active-pill" : ""}" onclick="setWatchingSubList('docs')">🎙️ 刘琮配音纪录片 (${state.docs.filter(x => x.status === "done").length}/${state.docs.length})</button>
+    </div>
+  ` : "";
+
   return `
+    ${switcherHtml}
     <div class="card" style="margin-bottom:14px;">
       <div class="card-header" style="margin-bottom:6px;">
-        <div class="card-title"><span class="tab-dot" style="background:${isBook ? "#3b8286" : "#c27d38"}"></span>${isBook ? "读书总进度" : "追剧总进度"}：${doneCount} / ${items.length}（${overallPct}%）</div>
-        <span class="card-meta">点击阶段筛选 · 顶栏「排序」可调顺位</span>
+        <div class="card-title"><span class="tab-dot" style="background:${dotColor}"></span>${listTitle}${isBook || isDoc ? "" : ""}总进度：${doneCount} / ${items.length}（${overallPct}%）</div>
+        <span class="card-meta">${isDoc ? "独立进度，不影响影视主单 · " : ""}点击${isDoc ? "平台" : "阶段"}筛选 · 顶栏「排序」可调顺位</span>
       </div>
       <div class="progress-bar-wrap" style="height:8px;"><div class="progress-bar-fill" style="width:${overallPct}%"></div></div>
       <div class="stage-pills-grid">${stageStatsHtml}</div>
@@ -2427,42 +2900,68 @@ function renderMediaPage(modId) {
   `;
 }
 
-function toggleMediaSide(modId) { mediaUiState[modId].showSide = !mediaUiState[modId].showSide; renderCurrentPage(); }
-function toggleMoodBox(modId) { mediaUiState[modId].showMoods = !mediaUiState[modId].showMoods; renderCurrentPage(); }
-function setMediaStageFilter(modId, val) { mediaUiState[modId].stage = val; renderCurrentPage(); }
-function updateMediaStatusFilter(modId, val) { mediaUiState[modId].status = val; renderCurrentPage(); }
-function updateMediaSearch(modId, val) {
-  mediaUiState[modId].search = val; renderCurrentPage();
-  const inp = document.querySelector(`input[oninput="updateMediaSearch('${modId}', this.value)"]`);
+function toggleMediaSide(lt) { mediaUiState[lt].showSide = !mediaUiState[lt].showSide; renderCurrentPage(); }
+function toggleMoodBox(lt) { mediaUiState[lt].showMoods = !mediaUiState[lt].showMoods; renderCurrentPage(); }
+function setMediaStageFilter(lt, val) { mediaUiState[lt].stage = val; renderCurrentPage(); }
+function updateMediaStatusFilter(lt, val) { mediaUiState[lt].status = val; renderCurrentPage(); }
+function updateMediaSearch(lt, val) {
+  mediaUiState[lt].search = val; renderCurrentPage();
+  const inp = document.querySelector(`input[oninput="updateMediaSearch('${lt}', this.value)"]`);
   if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
 }
-function moveMediaItem(modId, idx, delta) {
-  const list = modId === "reading" ? state.books : state.shows;
+function moveMediaItem(lt, idx, delta) {
+  const list = getMediaList(lt);
   if (moveArrayItem(list, idx, idx + delta)) {
-    if (modId === "reading") state.booksOrderUpdatedAt = Date.now(); else state.showsOrderUpdatedAt = Date.now();
+    touchMediaOrderTs(lt);
     saveState(true); renderCurrentPage();
   }
 }
-function resetMediaOrder(modId) {
+function resetMediaOrder(lt) {
   if (!confirm("确定按初始编号顺序恢复排序吗？进度和自定义条目会保留。")) return;
-  const raw = modId === "reading" ? RAW_BOOKS : RAW_SHOWS, list = modId === "reading" ? state.books : state.shows;
+  const raw = getMediaRaw(lt), list = getMediaList(lt);
   const orderMap = new Map(raw.map((r, i) => [r[0], i]));
   list.sort((a, b) => (orderMap.has(a.id) ? orderMap.get(a.id) : 9999) - (orderMap.has(b.id) ? orderMap.get(b.id) : 9999));
-  if (modId === "reading") state.booksOrderUpdatedAt = Date.now(); else state.showsOrderUpdatedAt = Date.now();
+  touchMediaOrderTs(lt);
   saveState(true); showToast("已恢复原始编号顺序"); renderCurrentPage();
 }
-function updateMediaInline(modId, itemId, field, val) {
-  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
+function getMissingBuiltInMedia(lt) {
+  const have = new Set(getMediaList(lt).map(x => x.id));
+  return getMediaRaw(lt).filter(r => !have.has(r[0]));
+}
+function restoreMissingMedia(lt) {
+  const missing = getMissingBuiltInMedia(lt);
+  if (!missing.length) { showToast("当前清单没有缺失的内置条目"); return; }
+  const raw = getMediaRaw(lt), list = getMediaList(lt), stages = getMediaStages(lt);
+  const rawIdx = new Map(raw.map((r, i) => [r[0], i]));
+  const restored = [];
+  missing.forEach(([id, stageIdx, title, meta, note]) => {
+    clearTombstone(id);
+    const item = { id, cat: stages[stageIdx], stageIdx, title, meta, note, status: "todo", progress: "", pct: 0, nextGoal: "", rating: "", review: "", updatedAt: Date.now() };
+    let insertAt = 0;
+    const myIdx = rawIdx.get(id);
+    for (let i = list.length - 1; i >= 0; i--) {
+      const ri = rawIdx.get(list[i].id);
+      if (ri !== undefined && ri < myIdx) { insertAt = i + 1; break; }
+    }
+    list.splice(insertAt, 0, item);
+    restored.push(item);
+  });
+  touchMediaOrderTs(lt);
+  saveState(true); populateTimerLinks(); renderCurrentPage();
+  showToast(`已恢复 ${restored.length} 条误删条目：${restored.slice(0, 2).map(x => x.title).join("、")}${restored.length > 2 ? " 等" : ""}`);
+}
+function updateMediaInline(lt, itemId, field, val) {
+  const item = getMediaList(lt).find(x => x.id === itemId); if (!item) return;
   item[field] = field === "pct" ? Math.min(100, Math.max(0, Number(val) || 0)) : val;
   item.updatedAt = Date.now(); saveState(true); renderCurrentPage();
 }
-function setMediaStatus(modId, itemId, newStatus) {
-  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
+function setMediaStatus(lt, itemId, newStatus) {
+  const item = getMediaList(lt).find(x => x.id === itemId); if (!item) return;
   item.status = newStatus; if (newStatus === "done") item.pct = 100; item.updatedAt = Date.now();
   saveState(true); populateTimerLinks(); renderCurrentPage();
 }
-function completeAndAdvanceMedia(modId, itemId) {
-  const list = modId === "reading" ? state.books : state.shows, idx = list.findIndex(x => x.id === itemId); if (idx === -1) return;
+function completeAndAdvanceMedia(lt, itemId) {
+  const list = getMediaList(lt), idx = list.findIndex(x => x.id === itemId); if (idx === -1) return;
   list[idx].status = "done"; list[idx].pct = 100; list[idx].updatedAt = Date.now();
   let nextIdx = list.findIndex((x, i) => i > idx && x.status === "todo");
   if (nextIdx === -1) nextIdx = list.findIndex(x => x.status === "todo");
@@ -2470,11 +2969,14 @@ function completeAndAdvanceMedia(modId, itemId) {
   else showToast("恭喜，清单已全部完成！");
   saveState(true); populateTimerLinks(); renderCurrentPage();
 }
-function bumpMediaPct(modId, itemId, delta) {
-  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
+function bumpMediaPct(lt, itemId, delta) {
+  const item = getMediaList(lt).find(x => x.id === itemId); if (!item) return;
   item.pct = Math.min(100, Math.max(0, (Number(item.pct) || 0) + delta)); item.updatedAt = Date.now(); saveState(true); renderCurrentPage();
 }
-function quickLogMedia(modId, itemId, mins) { addSession(currentDate, modId, mins, "", itemId); showToast(`已记录 ${getModName(modId)} ${fmtMins(mins)}`); renderCurrentPage(); }
+function quickLogMedia(lt, itemId, mins) {
+  const cat = getSessionCatForList(lt);
+  addSession(currentDate, cat, mins, "", itemId); showToast(`已记录 ${getModName(cat)} ${fmtMins(mins)}`); renderCurrentPage();
+}
 
 /* ==========================================================================
    11. DEDICATED PAGES: 睡眠 & 锻炼 & 长期规划
@@ -2691,34 +3193,35 @@ function savePlanModal() {
 }
 function deleteCurrentPlan() { const id = document.getElementById("edit-plan-id").value; if (!id || !confirm("确定删除该规划吗？")) return; addTombstone(id); state.plans = state.plans.filter(p => p.id !== id); saveState(true); closeModal("modal-plan"); populateTimerLinks(); renderCurrentPage(); }
 
-function populateMediaStageSelect(modId, selectedIdx) {
-  const stages = modId === "reading" ? BOOK_STAGES : SHOW_STAGES;
-  document.getElementById("em-stage").innerHTML = stages.map((s, i) => `<option value="${i}" ${Number(selectedIdx) === i ? "selected" : ""}>${escHtml(s)}</option>`).join("");
+function populateMediaStageSelect(lt, selectedIdx) {
+  const stages = getMediaStages(lt);
+  document.getElementById("em-stage").innerHTML = stages.map((st, i) => `<option value="${i}" ${Number(selectedIdx) === i ? "selected" : ""}>${escHtml(st)}</option>`).join("");
 }
-function openMediaModal(modId, itemId) {
-  const list = modId === "reading" ? state.books : state.shows, item = list.find(x => x.id === itemId); if (!item) return;
-  document.getElementById("media-modal-title").textContent = `编辑${modId === "reading" ? "书籍" : "影视"}详情`;
-  document.getElementById("em-type").value = modId; document.getElementById("em-id").value = item.id; document.getElementById("em-title").value = item.title;
-  populateMediaStageSelect(modId, item.stageIdx || 0);
+function mediaKindLabel(lt) { return lt === "books" ? "书籍" : (lt === "docs" ? "纪录片" : "影视"); }
+function openMediaModal(lt, itemId) {
+  const item = getMediaList(lt).find(x => x.id === itemId); if (!item) return;
+  document.getElementById("media-modal-title").textContent = `编辑${mediaKindLabel(lt)}详情`;
+  document.getElementById("em-type").value = lt; document.getElementById("em-id").value = item.id; document.getElementById("em-title").value = item.title;
+  populateMediaStageSelect(lt, item.stageIdx || 0);
   document.getElementById("em-meta").value = item.meta || ""; document.getElementById("em-status").value = item.status || "todo";
   document.getElementById("em-pct").value = item.pct || 0; document.getElementById("em-progress").value = item.progress || "";
   document.getElementById("em-next-goal").value = item.nextGoal || ""; document.getElementById("em-rating").value = item.rating || "";
   document.getElementById("em-review").value = item.review || ""; document.getElementById("btn-del-media").classList.remove("hidden");
   openModal("modal-media");
 }
-function openNewMediaModal(modId) {
-  document.getElementById("media-modal-title").textContent = `新增${modId === "reading" ? "书籍" : "影视"}`;
-  document.getElementById("em-type").value = modId; document.getElementById("em-id").value = ""; document.getElementById("em-title").value = "";
-  populateMediaStageSelect(modId, 0);
+function openNewMediaModal(lt) {
+  document.getElementById("media-modal-title").textContent = `新增${mediaKindLabel(lt)}`;
+  document.getElementById("em-type").value = lt; document.getElementById("em-id").value = ""; document.getElementById("em-title").value = "";
+  populateMediaStageSelect(lt, 0);
   document.getElementById("em-meta").value = ""; document.getElementById("em-status").value = "active"; document.getElementById("em-pct").value = 0;
   document.getElementById("em-progress").value = ""; document.getElementById("em-next-goal").value = ""; document.getElementById("em-rating").value = "";
   document.getElementById("em-review").value = ""; document.getElementById("btn-del-media").classList.add("hidden");
   openModal("modal-media");
 }
 function saveMediaModal() {
-  const modId = document.getElementById("em-type").value, id = document.getElementById("em-id").value, title = document.getElementById("em-title").value.trim();
+  const lt = document.getElementById("em-type").value, id = document.getElementById("em-id").value, title = document.getElementById("em-title").value.trim();
   if (!title) { showToast("名称不能为空"); return; }
-  const stageIdx = Number(document.getElementById("em-stage").value) || 0, stages = modId === "reading" ? BOOK_STAGES : SHOW_STAGES;
+  const stageIdx = Number(document.getElementById("em-stage").value) || 0, stages = getMediaStages(lt);
   const data = {
     title, stageIdx, cat: stages[stageIdx] || "自定义", meta: document.getElementById("em-meta").value.trim(),
     status: document.getElementById("em-status").value, pct: Math.min(100, Math.max(0, Number(document.getElementById("em-pct").value) || 0)),
@@ -2726,16 +3229,18 @@ function saveMediaModal() {
     rating: document.getElementById("em-rating").value, review: document.getElementById("em-review").value.trim(), updatedAt: Date.now()
   };
   if (data.status === "done" && data.pct < 100) data.pct = 100;
-  const list = modId === "reading" ? state.books : state.shows;
+  const list = getMediaList(lt);
   if (id) { const idx = list.findIndex(x => x.id === id); if (idx !== -1) list[idx] = { ...list[idx], ...data }; }
-  else { list.unshift({ id: uid(modId === "reading" ? "b" : "s"), note: "", ...data }); if (modId === "reading") state.booksOrderUpdatedAt = Date.now(); else state.showsOrderUpdatedAt = Date.now(); }
+  else { list.unshift({ id: uid(lt === "books" ? "b" : (lt === "docs" ? "dc" : "s")), note: "", ...data }); touchMediaOrderTs(lt); }
   saveState(true); closeModal("modal-media"); populateTimerLinks(); renderCurrentPage();
 }
 function deleteMediaItem() {
-  const modId = document.getElementById("em-type").value, id = document.getElementById("em-id").value;
+  const lt = document.getElementById("em-type").value, id = document.getElementById("em-id").value;
   if (!id || !confirm("确定删除这条记录吗？")) return;
   addTombstone(id);
-  if (modId === "reading") state.books = state.books.filter(x => x.id !== id); else state.shows = state.shows.filter(x => x.id !== id);
+  if (lt === "books") state.books = state.books.filter(x => x.id !== id);
+  else if (lt === "docs") state.docs = state.docs.filter(x => x.id !== id);
+  else state.shows = state.shows.filter(x => x.id !== id);
   saveState(true); closeModal("modal-media"); populateTimerLinks(); renderCurrentPage();
 }
 
@@ -2797,7 +3302,7 @@ function buildExportOutput() {
     });
     if (parts.plans) out.plans = state.plans;
     if (parts.reading) out.booksProgress = state.books.filter(b => b.status !== "todo" || b.progress || b.review);
-    if (parts.watching) out.showsProgress = state.shows.filter(s => s.status !== "todo" || s.progress || s.review);
+    if (parts.watching) { out.showsProgress = state.shows.filter(s => s.status !== "todo" || s.progress || s.review); out.docsProgress = (state.docs || []).filter(d => d.status !== "todo" || d.progress || d.review); }
     return JSON.stringify(out, null, 2);
   }
   const allKeys = getExportPartsList().map(p => p.id), onlyDiary = allKeys.every(k => k === "diary" ? parts.diary : !parts[k]);
@@ -2820,7 +3325,14 @@ function buildExportOutput() {
     if (block) md += `## ${dStr} ${getWeekdayCN(dStr)}\n\n${block}`;
   });
   if (parts.plans && state.plans.length) { md += `## 长期规划进度\n\n`; state.plans.forEach(p => { const done = p.steps.filter(s => s.done).length; md += `### ${p.name}（${p.cat}｜${done}/${p.steps.length}）\n`; p.steps.forEach(s => { md += `- [${s.done ? "x" : " "}] ${s.text}\n`; }); md += `\n`; }); }
-  if (parts.watching) { const active = state.shows.filter(s => s.status === "active"), done = state.shows.filter(s => s.status === "done"); md += `## 追剧总进度（${done.length}/${state.shows.length}）\n\n`; if (active.length) md += `**当前在追**：\n` + active.map(s => `- ${s.title}｜进度：${s.progress || "未记"} (${s.pct || 0}%)`).join("\n") + "\n\n"; if (done.length) md += `**已看完 (${done.length})**：` + done.map(s => s.title).join("、") + "\n\n"; }
+  if (parts.watching) {
+    [["追剧 · 影视主单", state.shows, "已看完"], ["追剧 · 刘琮配音纪录片", state.docs || [], "已看完"]].forEach(([label, list, doneLabel]) => {
+      const active = list.filter(s => s.status === "active"), done = list.filter(s => s.status === "done");
+      md += `## ${label}总进度（${done.length}/${list.length}）\n\n`;
+      if (active.length) md += `**当前在追**：\n` + active.map(s => `- ${s.title}｜进度：${s.progress || "未记"} (${s.pct || 0}%)`).join("\n") + "\n\n";
+      if (done.length) md += `**${doneLabel} (${done.length})**：` + done.map(s => s.title).join("、") + "\n\n";
+    });
+  }
   if (parts.reading) { const active = state.books.filter(b => b.status === "active"), done = state.books.filter(b => b.status === "done"); md += `## 读书总进度（${done.length}/${state.books.length}）\n\n`; if (active.length) md += `**当前在读**：\n` + active.map(b => `- ${b.title}｜进度：${b.progress || "未记"} (${b.pct || 0}%)`).join("\n") + "\n\n"; if (done.length) md += `**已读完 (${done.length})**：` + done.map(b => b.title).join("、") + "\n\n"; }
   return md.trim() || "（当前所选日期范围与板块暂无内容）";
 }
@@ -2857,7 +3369,7 @@ function handleImportFile(e) {
 function confirmImport(mode) {
   if (!pendingImportData) return;
   const inc = pendingImportData;
-  if (mode === "overwrite") { const def = defaultState(); state = { ...def, ...inc, settings: { ...def.settings, ...(inc.settings || {}) } }; }
+  if (mode === "overwrite") { const def = defaultState(); state = { ...def, ...inc, docs: (Array.isArray(inc.docs) && inc.docs.length) ? inc.docs : hydrateDocs(), settings: { ...def.settings, ...(inc.settings || {}) } }; }
   else state = mergeStates(state, inc);
   cancelImport(); saveState(true); applyTheme(); renderNavTabs(); applyLayout(); renderTimerUI(); renderCurrentPage();
   showToast(mode === "overwrite" ? "已覆盖恢复备份" : "已完成智能合并导入");
@@ -2883,15 +3395,20 @@ if (syncCfg.enabled && syncCfg.token && syncCfg.passphrase) {
   setSyncStatus("off");
 }
 
+const tryAutoPull = () => {
+  if (syncCfg.enabled && syncCfg.token && syncCfg.passphrase && Date.now() - lastAutoPullAt > 15000) {
+    lastAutoPullAt = Date.now();
+    syncPullAndMerge(false);
+  }
+};
 if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && syncCfg.enabled && syncCfg.token && syncCfg.passphrase) {
-      if (Date.now() - lastAutoPullAt > 15000) {
-        lastAutoPullAt = Date.now();
-        syncPullAndMerge(false);
-      }
-    }
+    if (document.visibilityState === "visible") tryAutoPull();
   });
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("pageshow", () => { tryAutoPull(); });
+  window.addEventListener("focus", () => { tryAutoPull(); });
 }
 </script>
 </body>
